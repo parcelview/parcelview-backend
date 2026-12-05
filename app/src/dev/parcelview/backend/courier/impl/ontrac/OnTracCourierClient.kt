@@ -6,6 +6,7 @@ import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.impl.ontrac.data.OnTracDTO
 import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -29,16 +30,19 @@ class OnTracCourierClient(
             .uri("$baseUrl/PackageServices/tracking/{trackingNumber}", trackingNumber)
             .retrieve()
             .body<OnTracDTO>()
+            ?.also { if (it.packages.isEmpty()) throw TrackingNotFoundException(courier, trackingNumber) }
 
     override fun mapResponse(dto: OnTracDTO): Tracking {
         val response = dto.packages.first()
 
+        val latest = response.events.firstOrNull()
+
         return tracking(
             trackingNumber = response.tracking,
-            rawStatus = response.events.first().eventShortDescription,
-            statusDetail = response.events.first().eventLongDescription,
-            estimatedDelivery = Instant.parse(response.utcExpectedDeliveryDateTime),
-            lastLocation = response.events.firstOrNull()?.let { formatLocation(it.city, it.state) },
+            rawStatus = latest?.eventShortDescription.orEmpty(),
+            statusDetail = latest?.eventLongDescription,
+            estimatedDelivery = response.utcExpectedDeliveryDateTime?.let(Instant::parse),
+            lastLocation = latest?.let { formatLocation(it.city, it.state) },
             events = response.events.map { event ->
                 event(
                     timestamp = Instant.parse(event.utcEventDateTime),

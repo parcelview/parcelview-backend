@@ -1,0 +1,28 @@
+[
+  {
+    "deliveryDateExpectation": {
+      "predictedDeliveryDate": "2026-12-05",
+      "predictedDeliveryWindowEndTime": null,
+      "predictedDeliveryWindowStartTime": null,
+      "endOfDay": null
+    },
+    "kahalaIndicator": false,
+    "mailClass": "Priority Mail",
+    "mailClassCode": "PM",
+    "mailType": "P",
+    "mailingDate": "2026-12-01",
+    "serviceTypeCode": "001",
+    "services": [],
+    "servicesEligibility": {
+      "proofOfDeliveryEnabled": false,
+      "RREEnabled": null,
+      "trackingProofOfDeliveryEnabled": null
+    },
+    "status": "Pre-Shipment",
+    "statusCategory": "Pre-Shipment",
+    "statusSummary": "Label created.",
+    "trackingEvents": [],
+    "trackingNumber": "9400444444444444444444",
+    "uniqueTrackingID": "u-9400444444444444444444"
+  }
+]

@@ -49,7 +49,7 @@ data class OnTracDTO(
         @SerialName("UtcDeliveryDateTime")
         val utcDeliveryDateTime: String?,
         @SerialName("UtcExpectedDeliveryDateTime")
-        val utcExpectedDeliveryDateTime: String,
+        val utcExpectedDeliveryDateTime: String?,
         @SerialName("UtcOrderPlaced")
         val utcOrderPlaced: String,
         @SerialName("VpodImageUrl")
