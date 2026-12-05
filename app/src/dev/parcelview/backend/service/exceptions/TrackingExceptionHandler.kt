@@ -18,9 +18,13 @@ class TrackingExceptionHandler {
     fun handleCourierNotFound(ex: TrackingException.CourierNotFoundException): ResponseEntity<ErrorResponse> =
         ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ErrorResponse(ex.message))
 
-    @ExceptionHandler(TrackingException.TrackingFetchException::class)
-    fun handleFetchError(ex: TrackingException.TrackingFetchException): ResponseEntity<ErrorResponse> =
+    @ExceptionHandler(TrackingException.TrackingUnavailableException::class)
+    fun handleUnavailable(ex: TrackingException.TrackingUnavailableException): ResponseEntity<ErrorResponse> =
         ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ErrorResponse(ex.message))
+
+    @ExceptionHandler(TrackingException.TrackingMalformedException::class)
+    fun handleMalformed(ex: TrackingException.TrackingMalformedException): ResponseEntity<ErrorResponse> =
+        ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(ErrorResponse(ex.message))
 }
 
 data class ErrorResponse(val message: String?, val timestamp: Instant = Clock.System.now())

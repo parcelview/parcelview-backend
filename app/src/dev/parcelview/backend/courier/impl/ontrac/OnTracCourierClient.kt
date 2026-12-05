@@ -4,11 +4,8 @@ import dev.parcelview.backend.config.condition.ConditionalOnNonBlankProperties
 import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
-import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.ontrac.data.OnTracDTO
-import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.entity.Tracking
-import kotlin.time.Clock
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -35,30 +32,22 @@ class OnTracCourierClient(
 
     override fun mapResponse(dto: OnTracDTO): Tracking {
         val response = dto.packages.first()
-        val info = Tracking(
+
+        return tracking(
             trackingNumber = response.tracking,
-            courier = courier.value,
-            status = normaliseStatus(response.events.first().eventShortDescription),
+            rawStatus = response.events.first().eventShortDescription,
             statusDetail = response.events.first().eventLongDescription,
             estimatedDelivery = Instant.parse(response.utcExpectedDeliveryDateTime),
             lastLocation = response.events.firstOrNull()?.let { formatLocation(it.city, it.state) },
-            lastUpdated = Clock.System.now(),
-        )
-
-        response.events.forEach { event ->
-            info.events.add(
-                TrackingEvent(
+            events = response.events.map { event ->
+                event(
                     timestamp = Instant.parse(event.utcEventDateTime),
-                    status = normaliseStatus(event.status),
-                    courier = courier,
-                    description = event.eventLongDescription,
+                    rawStatus = event.status,
                     eventCode = event.eventCode,
-                    location = formatLocation(event.city, event.state).orEmpty(),
-                    trackingId = info.id,
+                    description = event.eventLongDescription,
+                    location = formatLocation(event.city, event.state),
                 )
-            )
-        }
-
-        return info
+            },
+        )
     }
 }

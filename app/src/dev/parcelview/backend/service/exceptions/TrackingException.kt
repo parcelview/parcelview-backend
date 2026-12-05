@@ -1,13 +1,18 @@
 package dev.parcelview.backend.service.exceptions
 
-sealed class TrackingException(message: String) : RuntimeException(message) {
+import dev.parcelview.backend.courier.Courier
 
-    data class TrackingNotFoundException(val trackingNumber: String, val e: String? = null) :
-        TrackingException("Tracking number $trackingNumber not found\n$e")
+sealed class TrackingException(message: String, cause: Throwable? = null) : RuntimeException(message, cause) {
 
-    data class CourierNotFoundException(val courier: String, val supportedCouriers: Collection<String>) :
+    class TrackingNotFoundException(val courier: Courier, val trackingNumber: String) :
+        TrackingException("Tracking number $trackingNumber was not found")
+
+    class TrackingUnavailableException(val courier: Courier, val trackingNumber: String, cause: Throwable) :
+        TrackingException("Courier is currently unavailable", cause)
+
+    class TrackingMalformedException(val courier: Courier, val trackingNumber: String, cause: Throwable) :
+        TrackingException("Courier returned an unexpected response", cause)
+
+    class CourierNotFoundException(val courier: String, val supportedCouriers: Collection<String>) :
         TrackingException("Courier $courier is not supported. Supported couriers are: ${supportedCouriers.joinToString(", ")}")
-
-    data class TrackingFetchException(val trackingNumber: String, override val cause: Throwable) :
-        TrackingException("Failed to fetch tracking info for $trackingNumber")
 }

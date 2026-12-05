@@ -4,12 +4,9 @@ import dev.parcelview.backend.config.condition.ConditionalOnNonBlankProperties
 import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
-import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.usps.data.UspsDTO
 import dev.parcelview.backend.courier.impl.usps.data.UspsRequestBody
-import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.entity.Tracking
-import kotlin.time.Clock
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -42,30 +39,22 @@ class UspsCourierClient(
 
     override fun mapResponse(dto: UspsDTO): Tracking {
         val response = dto.first()
-        val info = Tracking(
+
+        return tracking(
             trackingNumber = response.trackingNumber,
-            courier = courier.value,
-            status = normaliseStatus(response.statusCategory),
+            rawStatus = response.statusCategory,
             statusDetail = response.statusSummary,
             estimatedDelivery = Instant.parse(response.trackingEvents.first().eventTimestamp),
             lastLocation = response.trackingEvents.firstOrNull()?.let { formatLocation(it.eventCity, it.eventState) },
-            lastUpdated = Clock.System.now(),
-        )
-
-        response.trackingEvents.forEach { event ->
-            info.events.add(
-                TrackingEvent(
+            events = response.trackingEvents.map { event ->
+                event(
                     timestamp = Instant.parse(event.eventTimestamp),
-                    status = normaliseStatus(event.eventType),
-                    courier = courier,
+                    rawStatus = event.eventType,
                     eventCode = event.eventCode,
                     description = event.eventType,
-                    location = formatLocation(event.eventCity, event.eventState).orEmpty(),
-                    trackingId = info.id,
+                    location = formatLocation(event.eventCity, event.eventState),
                 )
-            )
-        }
-
-        return info
+            },
+        )
     }
 }
