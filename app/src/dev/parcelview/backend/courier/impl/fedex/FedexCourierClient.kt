@@ -4,12 +4,9 @@ import dev.parcelview.backend.config.condition.ConditionalOnNonBlankProperties
 import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
-import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.fedex.data.FedexDTO
 import dev.parcelview.backend.courier.impl.fedex.data.FedexRequestBody
-import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.entity.Tracking
-import kotlin.time.Clock
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -44,32 +41,24 @@ class FedexCourierClient(
         val result = dto.output.completeTrackResults.first()
         val track = result.trackResults.first()
 
-        val info = Tracking(
+        return tracking(
             trackingNumber = result.trackingNumber,
-            courier = courier.value,
-            status = normaliseStatus(track.latestStatusDetail.statusByLocale),
+            rawStatus = track.latestStatusDetail.statusByLocale,
             statusDetail = track.latestStatusDetail.ancillaryDetails.first().reasonDescription,
             estimatedDelivery = Instant.parse(track.dateAndTimes.first().dateTime),
             lastLocation = formatLocation(
                 track.latestStatusDetail.scanLocation.city,
                 track.latestStatusDetail.scanLocation.stateOrProvinceCode,
             ),
-            lastUpdated = Clock.System.now(),
-        )
-
-        track.scanEvents.forEach { event ->
-            info.events.add(
-                TrackingEvent(
+            events = track.scanEvents.map { event ->
+                event(
                     timestamp = Instant.parseOrNull(event.date) ?: Instant.parse(event.date + "Z"),
-                    status = normaliseStatus(event.derivedStatus),
-                    courier = courier,
+                    rawStatus = event.derivedStatus,
                     eventCode = event.eventType,
                     description = event.eventDescription,
-                    location = formatLocation(event.scanLocation?.city, event.scanLocation?.stateOrProvinceCode).orEmpty(),
-                    trackingId = info.id,
+                    location = formatLocation(event.scanLocation?.city, event.scanLocation?.stateOrProvinceCode),
                 )
-            )
-        }
-        return info
+            },
+        )
     }
 }

@@ -22,6 +22,9 @@ springdoc:
     enabled: true
 
 courier:
+  http:
+    connect-timeout: 3s
+    read-timeout: 10s
   ontrac:
     base-url: https://webtrack.ontrac.com
   usps:
