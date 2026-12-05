@@ -8,7 +8,7 @@ import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.usps.data.UspsDTO
 import dev.parcelview.backend.courier.impl.usps.data.UspsRequestBody
 import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
+import dev.parcelview.backend.entity.Tracking
 import kotlin.time.Clock
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
@@ -40,9 +40,9 @@ class UspsCourierClient(
             .body<UspsDTO>()
     }
 
-    override fun mapResponse(dto: UspsDTO): TrackingInfo {
+    override fun mapResponse(dto: UspsDTO): Tracking {
         val response = dto.first()
-        val info = TrackingInfo(
+        val info = Tracking(
             trackingNumber = response.trackingNumber,
             courier = courier.value,
             status = normaliseStatus(response.statusCategory),
@@ -61,7 +61,7 @@ class UspsCourierClient(
                     eventCode = event.eventCode,
                     description = event.eventType,
                     location = formatLocation(event.eventCity, event.eventState).orEmpty(),
-                    trackingInfoId = info.id,
+                    trackingId = info.id,
                 )
             )
         }

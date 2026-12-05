@@ -1,6 +1,6 @@
 package dev.parcelview.backend.controller
 
-import dev.parcelview.backend.entity.TrackingInfo
+import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.service.TrackingService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -21,7 +21,7 @@ class TrackingController(
     suspend fun getTracking(
         @PathVariable courier: String,
         @PathVariable trackingNumber: String
-    ): ResponseEntity<TrackingInfo> {
+    ): ResponseEntity<Tracking> {
         val info = trackingService.getTracking(trackingNumber, courier)
         return ResponseEntity.ok(info)
     }

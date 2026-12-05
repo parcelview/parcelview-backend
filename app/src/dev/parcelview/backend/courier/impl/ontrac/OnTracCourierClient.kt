@@ -7,7 +7,7 @@ import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.ontrac.data.OnTracDTO
 import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
+import dev.parcelview.backend.entity.Tracking
 import kotlin.time.Clock
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
@@ -33,9 +33,9 @@ class OnTracCourierClient(
             .retrieve()
             .body<OnTracDTO>()
 
-    override fun mapResponse(dto: OnTracDTO): TrackingInfo {
+    override fun mapResponse(dto: OnTracDTO): Tracking {
         val response = dto.packages.first()
-        val info = TrackingInfo(
+        val info = Tracking(
             trackingNumber = response.tracking,
             courier = courier.value,
             status = normaliseStatus(response.events.first().eventShortDescription),
@@ -54,7 +54,7 @@ class OnTracCourierClient(
                     description = event.eventLongDescription,
                     eventCode = event.eventCode,
                     location = formatLocation(event.city, event.state).orEmpty(),
-                    trackingInfoId = info.id,
+                    trackingId = info.id,
                 )
             )
         }

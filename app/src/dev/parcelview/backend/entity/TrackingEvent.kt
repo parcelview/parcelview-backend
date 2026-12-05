@@ -1,7 +1,7 @@
 package dev.parcelview.backend.entity
 
 import dev.parcelview.backend.courier.Courier
-import dev.parcelview.backend.courier.CourierStatus
+import dev.parcelview.backend.courier.ParcelStatus
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -14,7 +14,7 @@ import java.util.UUID
 import kotlin.time.Instant
 
 @Entity
-@Table(name = "tracking_events")
+@Table(name = "tracking_event")
 data class TrackingEvent(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -23,12 +23,12 @@ data class TrackingEvent(
     @Enumerated(EnumType.STRING)
     val courier: Courier,
     @Enumerated(EnumType.STRING)
-    val status: CourierStatus,
+    val status: ParcelStatus,
     val description: String? = null,
     val location: String? = null,
     val eventCode: String,
-    @Column(name = "tracking_info_id")
-    var trackingInfoId: UUID? = null
+    @Column(name = "tracking_id")
+    var trackingId: UUID? = null
 ) {
     override fun hashCode(): Int = id?.hashCode() ?: 0
     override fun equals(other: Any?): Boolean {

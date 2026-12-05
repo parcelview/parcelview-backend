@@ -1,6 +1,6 @@
 package dev.parcelview.backend.entity
 
-import dev.parcelview.backend.courier.CourierStatus
+import dev.parcelview.backend.courier.ParcelStatus
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -17,8 +17,8 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Entity
-@Table(name = "tracking_info")
-data class TrackingInfo(
+@Table(name = "tracking")
+data class Tracking(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null,
@@ -26,20 +26,20 @@ data class TrackingInfo(
     val trackingNumber: String,
     val courier: String,
     @Enumerated(EnumType.STRING)
-    val status: CourierStatus,
+    val status: ParcelStatus,
     val statusDetail: String? = null,
     val estimatedDelivery: Instant? = null,
     val lastLocation: String? = null,
     val lastUpdated: Instant = Clock.System.now(),
-    @OneToMany(mappedBy = "trackingInfoId", cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "trackingId", cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     val events: MutableSet<TrackingEvent> = mutableSetOf()
 ) {
     override fun hashCode(): Int = id?.hashCode() ?: 0
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is TrackingInfo) return false
+        if (other !is Tracking) return false
         return id != null && id == other.id
     }
     override fun toString(): String =
-        "TrackingInfo(id=$id, trackingNumber=$trackingNumber, courier=$courier, status=$status)"
+        "Tracking(id=$id, trackingNumber=$trackingNumber, courier=$courier, status=$status)"
 }

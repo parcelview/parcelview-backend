@@ -8,7 +8,7 @@ import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.fedex.data.FedexDTO
 import dev.parcelview.backend.courier.impl.fedex.data.FedexRequestBody
 import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
+import dev.parcelview.backend.entity.Tracking
 import kotlin.time.Clock
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
@@ -40,11 +40,11 @@ class FedexCourierClient(
             .body<FedexDTO>()
     }
 
-    override fun mapResponse(dto: FedexDTO): TrackingInfo {
+    override fun mapResponse(dto: FedexDTO): Tracking {
         val result = dto.output.completeTrackResults.first()
         val track = result.trackResults.first()
 
-        val info = TrackingInfo(
+        val info = Tracking(
             trackingNumber = result.trackingNumber,
             courier = courier.value,
             status = normaliseStatus(track.latestStatusDetail.statusByLocale),
@@ -66,7 +66,7 @@ class FedexCourierClient(
                     eventCode = event.eventType,
                     description = event.eventDescription,
                     location = formatLocation(event.scanLocation?.city, event.scanLocation?.stateOrProvinceCode).orEmpty(),
-                    trackingInfoId = info.id,
+                    trackingId = info.id,
                 )
             )
         }
