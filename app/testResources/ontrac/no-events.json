@@ -1,0 +1,48 @@
+{
+  "Packages": [
+    {
+      "Attributes": null,
+      "Consignee": {
+        "Address1": null,
+        "Address2": null,
+        "Address3": null,
+        "City": "Portland",
+        "Contact": null,
+        "Country": "US",
+        "Name": null,
+        "Phone": null,
+        "PhoneExt": null,
+        "PostalCode": "97201",
+        "State": "OR"
+      },
+      "DimensionUnits": "IN",
+      "Events": [],
+      "ExpectedDeliveryDate": "2026-12-05",
+      "Height": 4,
+      "Length": 10,
+      "Origin": {
+        "City": "Sacramento",
+        "Country": "US",
+        "PostalCode": "95814",
+        "State": "CA"
+      },
+      "PodText": null,
+      "Reference1": "ref-1",
+      "Reference2": null,
+      "Reference3": null,
+      "ServiceCode": "S",
+      "ServiceDescription": "Sunrise",
+      "SignatureImageFormat": null,
+      "SignatureImageString": null,
+      "TenderedDate": "2026-12-02",
+      "Tracking": "C44444444444",
+      "UtcDeliveryDateTime": null,
+      "UtcExpectedDeliveryDateTime": "2026-12-05T01:00:00Z",
+      "UtcOrderPlaced": "2026-12-01T18:00:00Z",
+      "VpodImageUrl": null,
+      "Weight": 3,
+      "WeightUnits": "LB",
+      "Width": 8
+    }
+  ]
+}

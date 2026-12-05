@@ -7,6 +7,8 @@ import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.impl.fedex.data.FedexDTO
 import dev.parcelview.backend.courier.impl.fedex.data.FedexRequestBody
 import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingUnavailableException
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -35,21 +37,31 @@ class FedexCourierClient(
             .header("Authorization", "Bearer ${token.accessToken}")
             .retrieve()
             .body<FedexDTO>()
+            ?.also { failOnError(it, trackingNumber) }
+    }
+
+    // FedEx reports an unknown tracking number as an error inside a 200 response.
+    private fun failOnError(dto: FedexDTO, trackingNumber: String) {
+        val error = dto.output.completeTrackResults.firstOrNull()?.trackResults?.firstOrNull()?.error ?: return
+        throw if (error.code.endsWith("NOTFOUND")) {
+            TrackingNotFoundException(courier, trackingNumber)
+        } else {
+            TrackingUnavailableException(courier, trackingNumber, IllegalStateException("${error.code}: ${error.message}"))
+        }
     }
 
     override fun mapResponse(dto: FedexDTO): Tracking {
         val result = dto.output.completeTrackResults.first()
         val track = result.trackResults.first()
+        val latest = checkNotNull(track.latestStatusDetail) { "Missing latest status" }
 
         return tracking(
             trackingNumber = result.trackingNumber,
-            rawStatus = track.latestStatusDetail.statusByLocale,
-            statusDetail = track.latestStatusDetail.ancillaryDetails.first().reasonDescription,
-            estimatedDelivery = Instant.parse(track.dateAndTimes.first().dateTime),
-            lastLocation = formatLocation(
-                track.latestStatusDetail.scanLocation.city,
-                track.latestStatusDetail.scanLocation.stateOrProvinceCode,
-            ),
+            rawStatus = latest.statusByLocale,
+            statusDetail = latest.ancillaryDetails.firstOrNull()?.reasonDescription,
+            estimatedDelivery = track.dateAndTimes.firstOrNull { it.type == "ESTIMATED_DELIVERY" }
+                ?.let { Instant.parse(it.dateTime) },
+            lastLocation = latest.scanLocation?.let { formatLocation(it.city, it.stateOrProvinceCode) },
             events = track.scanEvents.map { event ->
                 event(
                     timestamp = Instant.parseOrNull(event.date) ?: Instant.parse(event.date + "Z"),

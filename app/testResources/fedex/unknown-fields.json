@@ -1,0 +1,102 @@
+{
+  "output": {
+    "completeTrackResults": [
+      {
+        "trackingNumber": "111111111111",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "111111111111",
+              "newCourierField": {
+                "nested": true
+              }
+            },
+            "dateAndTimes": [
+              {
+                "type": "ACTUAL_PICKUP",
+                "dateTime": "2026-12-02T12:15:00-08:00",
+                "newCourierField": {
+                  "nested": true
+                }
+              },
+              {
+                "type": "ESTIMATED_DELIVERY",
+                "dateTime": "2026-12-05T20:00:00-08:00",
+                "newCourierField": {
+                  "nested": true
+                }
+              }
+            ],
+            "latestStatusDetail": {
+              "statusByLocale": "In transit",
+              "ancillaryDetails": [
+                {
+                  "reasonDescription": "Package received at FedEx facility",
+                  "newCourierField": {
+                    "nested": true
+                  }
+                }
+              ],
+              "scanLocation": {
+                "city": "Portland",
+                "stateOrProvinceCode": "OR",
+                "newCourierField": {
+                  "nested": true
+                }
+              },
+              "newCourierField": {
+                "nested": true
+              }
+            },
+            "scanEvents": [
+              {
+                "date": "2026-12-04T06:30:00-08:00",
+                "derivedStatus": "In transit",
+                "eventDescription": "Arrived at FedEx location",
+                "eventType": "AR",
+                "scanLocation": {
+                  "city": "Portland",
+                  "stateOrProvinceCode": "OR",
+                  "newCourierField": {
+                    "nested": true
+                  }
+                },
+                "newCourierField": {
+                  "nested": true
+                }
+              },
+              {
+                "date": "2026-12-02T12:15:00-08:00",
+                "derivedStatus": "Picked up",
+                "eventDescription": "Picked up",
+                "eventType": "PU",
+                "scanLocation": {
+                  "city": "Sacramento",
+                  "stateOrProvinceCode": "CA",
+                  "newCourierField": {
+                    "nested": true
+                  }
+                },
+                "newCourierField": {
+                  "nested": true
+                }
+              }
+            ],
+            "newCourierField": {
+              "nested": true
+            }
+          }
+        ],
+        "newCourierField": {
+          "nested": true
+        }
+      }
+    ],
+    "newCourierField": {
+      "nested": true
+    }
+  },
+  "newCourierField": {
+    "nested": true
+  }
+}

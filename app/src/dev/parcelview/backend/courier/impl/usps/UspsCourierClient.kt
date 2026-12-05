@@ -7,6 +7,9 @@ import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.impl.usps.data.UspsDTO
 import dev.parcelview.backend.courier.impl.usps.data.UspsRequestBody
 import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -35,6 +38,7 @@ class UspsCourierClient(
             .header("Authorization", "Bearer ${token.accessToken}")
             .retrieve()
             .body<UspsDTO>()
+            ?.also { if (it.isEmpty()) throw TrackingNotFoundException(courier, trackingNumber) }
     }
 
     override fun mapResponse(dto: UspsDTO): Tracking {
@@ -44,7 +48,7 @@ class UspsCourierClient(
             trackingNumber = response.trackingNumber,
             rawStatus = response.statusCategory,
             statusDetail = response.statusSummary,
-            estimatedDelivery = Instant.parse(response.trackingEvents.first().eventTimestamp),
+            estimatedDelivery = response.deliveryDateExpectation?.let { parseDate(it.predictedDeliveryDate) },
             lastLocation = response.trackingEvents.firstOrNull()?.let { formatLocation(it.eventCity, it.eventState) },
             events = response.trackingEvents.map { event ->
                 event(
@@ -57,4 +61,8 @@ class UspsCourierClient(
             },
         )
     }
+
+    // USPS gives a delivery date, not a time, so use the start of that day in UTC.
+    private fun parseDate(date: String): Instant =
+        Instant.fromEpochSeconds(LocalDate.parse(date.take(10)).atStartOfDay(ZoneOffset.UTC).toEpochSecond())
 }

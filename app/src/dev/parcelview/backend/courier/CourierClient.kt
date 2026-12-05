@@ -16,7 +16,9 @@ interface CourierClient {
      * Fetch live tracking data from the courier's API and map it
      * into the common [Tracking] model.
      *
-     * @throws CourierFetchException if the remote call fails
+     * @throws TrackingException.TrackingNotFoundException if the courier does not know the tracking number
+     * @throws TrackingException.TrackingUnavailableException if the courier cannot be reached or errors
+     * @throws TrackingException.TrackingMalformedException if the courier's response cannot be read
      */
     suspend fun fetchTracking(trackingNumber: String): Tracking
 }
