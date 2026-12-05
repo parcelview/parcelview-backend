@@ -2,10 +2,10 @@ package dev.parcelview.backend.service
 
 import dev.parcelview.backend.courier.CourierClient
 import dev.parcelview.backend.courier.CourierClientRegistry
-import dev.parcelview.backend.courier.CourierStatus
+import dev.parcelview.backend.courier.ParcelStatus
 import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
-import dev.parcelview.backend.repository.TrackingInfoRepository
+import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.repository.TrackingRepository
 import dev.parcelview.backend.service.exceptions.TrackingException
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -15,15 +15,15 @@ import org.springframework.stereotype.Service
 
 @Service
 class TrackingService(
-    private val trackingInfoRepository: TrackingInfoRepository,
+    private val trackingRepository: TrackingRepository,
     private val courierClientRegistry: CourierClientRegistry,
 ) {
 
-    suspend fun getTracking(trackingNumber: String, courier: String): TrackingInfo = withContext(Dispatchers.IO) {
-        val cachedParcel = trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(trackingNumber, courier)
+    suspend fun getTracking(trackingNumber: String, courier: String): Tracking = withContext(Dispatchers.IO) {
+        val cachedParcel = trackingRepository.findByTrackingNumberAndCourierIgnoreCase(trackingNumber, courier)
         val client = getClient(courier)
 
-        if (cachedParcel != null && (cachedParcel.status == CourierStatus.DELIVERED || cachedParcel.lastUpdated > Clock.System.now()
+        if (cachedParcel != null && (cachedParcel.status == ParcelStatus.DELIVERED || cachedParcel.lastUpdated > Clock.System.now()
                 .minus(1.hours))
         ) {
             return@withContext cachedParcel.copy(
@@ -36,10 +36,10 @@ class TrackingService(
             id = cachedParcel?.id, events = mergeEvents(cachedParcel?.events, incomingParcel.events)
         )
 
-        val savedParcel = trackingInfoRepository.save(parcelToSave)
-        val eventsWithParentId = savedParcel.events.map { it.copy(trackingInfoId = savedParcel.id) }.toMutableSet()
+        val savedParcel = trackingRepository.save(parcelToSave)
+        val eventsWithParentId = savedParcel.events.map { it.copy(trackingId = savedParcel.id) }.toMutableSet()
 
-        return@withContext trackingInfoRepository.save(savedParcel.copy(events = eventsWithParentId))
+        return@withContext trackingRepository.save(savedParcel.copy(events = eventsWithParentId))
     }
 
     private fun getClient(courier: String): CourierClient =

@@ -1,6 +1,6 @@
 package dev.parcelview.backend.courier
 
-enum class CourierStatus {
+enum class ParcelStatus {
     DELIVERED,
     OUT_FOR_DELIVERY,
     IN_TRANSIT,

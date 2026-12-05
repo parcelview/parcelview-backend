@@ -6,16 +6,16 @@ object CourierMapping {
             .joinToString(", ")
             .ifBlank { null }
 
-    fun normaliseStatus(raw: String): CourierStatus = when {
-        raw.contains("delivered", ignoreCase = true) -> CourierStatus.DELIVERED
-        raw.contains("out for delivery", ignoreCase = true) -> CourierStatus.OUT_FOR_DELIVERY
+    fun normaliseStatus(raw: String): ParcelStatus = when {
+        raw.contains("delivered", ignoreCase = true) -> ParcelStatus.DELIVERED
+        raw.contains("out for delivery", ignoreCase = true) -> ParcelStatus.OUT_FOR_DELIVERY
         raw.contains("arrived", ignoreCase = true) ||
                 raw.contains("departed", ignoreCase = true) ||
-                raw.contains("in transit", ignoreCase = true) -> CourierStatus.IN_TRANSIT
+                raw.contains("in transit", ignoreCase = true) -> ParcelStatus.IN_TRANSIT
 
         raw.contains("picked up", ignoreCase = true) ||
-                raw.contains("in possession", ignoreCase = true) -> CourierStatus.PICKED_UP
+                raw.contains("in possession", ignoreCase = true) -> ParcelStatus.PICKED_UP
 
-        else -> CourierStatus.UNKNOWN
+        else -> ParcelStatus.UNKNOWN
     }
 }
