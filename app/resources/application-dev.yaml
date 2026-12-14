@@ -1,13 +1,15 @@
 spring:
+  config:
+    import: optional:file:./dev/.env.dev[.properties]
   docker:
     compose:
       enabled: true
       file: dev/compose.yaml
   datasource:
-    url: jdbc:postgresql://localhost:5432/parcelview
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB:parcelview}
     driver-class-name: org.postgresql.Driver
-    username: parcelview
-    password: parcelview
+    username: ${POSTGRES_USER:parcelview}
+    password: ${POSTGRES_PASSWORD:parcelview}
   jpa:
     show-sql: true
     properties:

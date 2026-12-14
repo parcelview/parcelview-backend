@@ -2,13 +2,16 @@ package dev.parcelview.backend.courier.impl.ontrac.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 
 @Serializable
+@JsonIgnoreUnknownKeys
 data class OnTracDTO(
     @SerialName("Packages")
     val packages: List<Package>
 ) {
     @Serializable
+    @JsonIgnoreUnknownKeys
     data class Package(
         @SerialName("Attributes")
         val attributes: Attributes?,
@@ -62,9 +65,11 @@ data class OnTracDTO(
         val width: Int
     ) {
         @Serializable
+        @JsonIgnoreUnknownKeys
         class Attributes
 
         @Serializable
+        @JsonIgnoreUnknownKeys
         data class Consignee(
             @SerialName("Address1")
             val address1: String?,
@@ -91,6 +96,7 @@ data class OnTracDTO(
         )
 
         @Serializable
+        @JsonIgnoreUnknownKeys
         data class Event(
             @SerialName("City")
             val city: String?,
@@ -117,6 +123,7 @@ data class OnTracDTO(
         )
 
         @Serializable
+        @JsonIgnoreUnknownKeys
         data class Origin(
             @SerialName("City")
             val city: String,

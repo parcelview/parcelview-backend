@@ -40,3 +40,4 @@ replay_pid*
 **.DS_STORE
 
 .env
+.env.dev
