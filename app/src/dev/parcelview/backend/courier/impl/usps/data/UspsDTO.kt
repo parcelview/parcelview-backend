@@ -3,9 +3,11 @@ package dev.parcelview.backend.courier.impl.usps.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 
 class UspsDTO : ArrayList<UspsDTO.UspsDTOItem>(){
     @Serializable
+    @JsonIgnoreUnknownKeys
     data class UspsDTOItem(
         val deliveryDateExpectation: DeliveryDateExpectation?,
         val kahalaIndicator: Boolean,
@@ -24,6 +26,7 @@ class UspsDTO : ArrayList<UspsDTO.UspsDTOItem>(){
         val uniqueTrackingID: String
     ) {
         @Serializable
+        @JsonIgnoreUnknownKeys
         data class DeliveryDateExpectation(
             val predictedDeliveryDate: String,
             val predictedDeliveryWindowEndTime: String?,
@@ -32,6 +35,7 @@ class UspsDTO : ArrayList<UspsDTO.UspsDTOItem>(){
         )
     
         @Serializable
+        @JsonIgnoreUnknownKeys
         data class ServicesEligibility(
             val proofOfDeliveryEnabled: Boolean,
             @SerialName("RREEnabled")
@@ -40,6 +44,7 @@ class UspsDTO : ArrayList<UspsDTO.UspsDTOItem>(){
         )
     
         @Serializable
+        @JsonIgnoreUnknownKeys
         data class TrackingEvent(
             val eventCity: String?,
             val eventCode: String,

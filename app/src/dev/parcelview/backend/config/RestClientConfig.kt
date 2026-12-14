@@ -1,14 +1,12 @@
 package dev.parcelview.backend.config
 
-import java.net.http.HttpClient
-import java.time.Duration
-import kotlinx.serialization.json.Json
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.client.JdkClientHttpRequestFactory
-import org.springframework.http.converter.json.KotlinSerializationJsonHttpMessageConverter
 import org.springframework.web.client.RestClient
+import java.net.http.HttpClient
+import java.time.Duration
 
 @Configuration
 class RestClientConfig {
@@ -31,8 +29,6 @@ fun courierRestClientBuilder(
 
     return RestClient.builder()
         .requestFactory(requestFactory)
-        // Couriers add fields over time; unknown keys must not make a response unreadable.
-        .messageConverters { it.add(0, KotlinSerializationJsonHttpMessageConverter(Json { ignoreUnknownKeys = true })) }
         .defaultHeaders { headers ->
             headers["User-Agent"] = "ParcelView Backend"
             headers["Accept"] = "application/json"

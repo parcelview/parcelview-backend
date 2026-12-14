@@ -3,17 +3,16 @@ product: jvm/app
 settings:
   springBoot: enabled
   kotlin:
-    serialization: json
-    freeCompilerArgs: [ -Xannotation-default-target=param-property ]
+    serialization: enabled
   jvm:
     mainClass: dev.parcelview.backend.ParcelViewApplicationKt
-    jdk:
-      version: 21
 
 dependencies:
   - ../modules/status
   - $kotlin.reflect
+  - $kotlin.serialization.json
   - $libs.kotlinx.coroutines.core
+  - $libs.kotlinx.coroutines.reactor
   - $libs.postgresql: runtime-only
   - $libs.springdoc.openapi.starter.webmvc.ui
   - $spring.boot.devtools: runtime-only
