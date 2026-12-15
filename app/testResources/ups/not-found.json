@@ -1,0 +1,16 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z999AA10000000000",
+        "userRelation": "MYCHOICE_HOME",
+        "warnings": [
+          {
+            "code": "string",
+            "message": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z999AA10123456784",
+        "package": [
+          {
+            "accessPointInformation": {
+              "pickupByDate": "string"
+            },
+            "activity": [
+              {
+                "date": "20261204",
+                "gmtDate": "20261204",
+                "gmtOffset": "-08:00",
+                "gmtTime": "151500",
+                "location": {
+                  "address": {
+                    "addressLine1": "100 Main St",
+                    "addressLine2": "Warehouse",
+                    "addressLine3": "Building 1",
+                    "city": "Portland",
+                    "country": "US",
+                    "countryCode": "US",
+                    "postalCode": "07470",
+                    "stateProvince": "OR"
+                  },
+                  "slic": "8566"
+                },
+                "status": {
+                  "code": "OT",
+                  "description": "Out For Delivery Today",
+                  "statusCode": "005",
+                  "type": "I",
+                  "simplifiedTextDescription": "Out for Delivery"
+                },
+                "time": "071500",
+                "logicalScan": true
+              },
+              {
+                "date": "20261203",
+                "gmtDate": "20261204",
+                "gmtOffset": "-08:00",
+                "gmtTime": "61000",
+                "location": {
+                  "address": {
+                    "addressLine1": "100 Main St",
+                    "addressLine2": "Warehouse",
+                    "addressLine3": "Building 1",
+                    "city": "Portland",
+                    "country": "US",
+                    "countryCode": "US",
+                    "postalCode": "07470",
+                    "stateProvince": "OR"
+                  },
+                  "slic": "8566"
+                },
+                "status": {
+                  "code": "AR",
+                  "description": "Arrived at Facility",
+                  "statusCode": "005",
+                  "type": "I",
+                  "simplifiedTextDescription": "On the Way"
+                },
+                "time": "221000",
+                "logicalScan": true
+              },
+              {
+                "date": "20261202",
+                "gmtDate": "20261203",
+                "gmtOffset": "-08:00",
+                "gmtTime": "33000",
+                "location": {
+                  "address": {
+                    "addressLine1": "100 Main St",
+                    "addressLine2": "Warehouse",
+                    "addressLine3": "Building 1",
+                    "city": "Sacramento",
+                    "country": "US",
+                    "countryCode": "US",
+                    "postalCode": "07470",
+                    "stateProvince": "CA"
+                  },
+                  "slic": "8566"
+                },
+                "status": {
+                  "code": "DP",
+                  "description": "Processing at UPS Facility",
+                  "statusCode": "005",
+                  "type": "I",
+                  "simplifiedTextDescription": "On the Way"
+                },
+                "time": "193000",
+                "logicalScan": true
+              },
+              {
+                "date": "20261201",
+                "gmtDate": "20261202",
+                "gmtOffset": "-08:00",
+                "gmtTime": "000000",
+                "location": {
+                  "address": {
+                    "addressLine1": "100 Main St",
+                    "addressLine2": "Warehouse",
+                    "addressLine3": "Building 1",
+                    "city": "Sacramento",
+                    "country": "US",
+                    "countryCode": "US",
+                    "postalCode": "07470",
+                    "stateProvince": "CA"
+                  },
+                  "slic": "8566"
+                },
+                "status": {
+                  "code": "XD",
+                  "description": "We Have Your Package",
+                  "statusCode": "005",
+                  "type": "P",
+                  "simplifiedTextDescription": "We Have Your Package"
+                },
+                "time": "160000",
+                "logicalScan": true
+              }
+            ],
+            "additionalAttributes": [
+              "SENSOR_EVENT"
+            ],
+            "additionalServices": [
+              "ADULT_SIGNATURE_REQUIRED",
+              "SIGNATURE_REQUIRED"
+            ],
+            "alternateTrackingNumber": [
+              {
+                "number": "92419900000033499522966220",
+                "type": "USPS_PIC"
+              }
+            ],
+            "currentStatus": {
+              "code": "OT",
+              "description": "Out For Delivery Today",
+              "statusCode": "005",
+              "type": "I",
+              "simplifiedTextDescription": "Out for Delivery"
+            },
+            "deliveryDate": [
+              {
+                "date": "20261205",
+                "type": "SDD"
+              }
+            ],
+            "deliveryInformation": {
+              "deliveryPhoto": {
+                "isNonPostalCodeCountry": true,
+                "photo": "string",
+                "photoCaptureInd": "string",
+                "photoDispositionCode": "string"
+              },
+              "location": "Front Door",
+              "receivedBy": "",
+              "signature": {
+                "image": "encoding Base64"
+              },
+              "pod": {
+                "content": "string"
+              }
+            },
+            "deliveryTime": {
+              "endTime": "string",
+              "startTime": "string",
+              "type": "string"
+            },
+            "dimension": {
+              "height": "string",
+              "length": "string",
+              "unitOfDimension": "string",
+              "width": "string"
+            },
+            "isSmartPackage": true,
+            "milestones": [
+              {
+                "category": "string",
+                "code": "string",
+                "current": true,
+                "description": "string",
+                "linkedActivity": "string",
+                "state": "string",
+                "subMilestone": {
+                  "category": "string"
+                }
+              }
+            ],
+            "packageAddress": [
+              {
+                "address": {
+                  "addressLine1": "100 Main St",
+                  "city": "Wayne",
+                  "country": "US",
+                  "countryCode": "US",
+                  "postalCode": "07470",
+                  "stateProvince": "NJ"
+                },
+                "attentionName": "string",
+                "name": "Sears",
+                "type": "ORIGIN/DESTINATION"
+              }
+            ],
+            "packageCount": 2,
+            "paymentInformation": [
+              {
+                "amount": "243.5",
+                "currency": "EUR",
+                "id": "3S35571M1L381K5O0P316L0M1R2E6H14",
+                "paid": false,
+                "paymentMethod": "C0, C1, ... C9",
+                "type": "ICOD/COD"
+              }
+            ],
+            "referenceNumber": [
+              {
+                "number": "ShipRef123",
+                "type": "SHIPMENT"
+              }
+            ],
+            "service": {
+              "code": "518",
+              "description": "UPS Ground",
+              "levelCode": "011"
+            },
+            "statusCode": "string",
+            "statusDescription": "string",
+            "suppressionIndicators": "DETAIL",
+            "trackingNumber": "1Z999AA10123456784",
+            "ucixStatus": "string",
+            "weight": {
+              "unitOfMeasurement": "string",
+              "weight": "string"
+            }
+          }
+        ],
+        "userRelation": "MYCHOICE_HOME"
+      }
+    ]
+  }
+}
