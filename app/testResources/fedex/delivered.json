@@ -1,0 +1,66 @@
+{
+  "output": {
+    "completeTrackResults": [
+      {
+        "trackingNumber": "222222222222",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "222222222222"
+            },
+            "dateAndTimes": [
+              {
+                "type": "ACTUAL_DELIVERY",
+                "dateTime": "2026-12-04T11:42:00-08:00"
+              }
+            ],
+            "latestStatusDetail": {
+              "statusByLocale": "Delivered",
+              "ancillaryDetails": [
+                {
+                  "reasonDescription": "Delivered to front door"
+                }
+              ],
+              "scanLocation": {
+                "city": "Portland",
+                "stateOrProvinceCode": "OR"
+              }
+            },
+            "scanEvents": [
+              {
+                "date": "2026-12-04T11:42:00-08:00",
+                "derivedStatus": "Delivered",
+                "eventDescription": "Delivered",
+                "eventType": "DL",
+                "scanLocation": {
+                  "city": "Portland",
+                  "stateOrProvinceCode": "OR"
+                }
+              },
+              {
+                "date": "2026-12-04T06:30:00-08:00",
+                "derivedStatus": "In transit",
+                "eventDescription": "Arrived at FedEx location",
+                "eventType": "AR",
+                "scanLocation": {
+                  "city": "Portland",
+                  "stateOrProvinceCode": "OR"
+                }
+              },
+              {
+                "date": "2026-12-02T12:15:00-08:00",
+                "derivedStatus": "Picked up",
+                "eventDescription": "Picked up",
+                "eventType": "PU",
+                "scanLocation": {
+                  "city": "Sacramento",
+                  "stateOrProvinceCode": "CA"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

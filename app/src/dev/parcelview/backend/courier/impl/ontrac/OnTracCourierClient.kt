@@ -4,11 +4,9 @@ import dev.parcelview.backend.config.condition.ConditionalOnNonBlankProperties
 import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
-import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.ontrac.data.OnTracDTO
-import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
-import kotlin.time.Clock
+import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -32,33 +30,28 @@ class OnTracCourierClient(
             .uri("$baseUrl/PackageServices/tracking/{trackingNumber}", trackingNumber)
             .retrieve()
             .body<OnTracDTO>()
+            ?.also { if (it.packages.isEmpty()) throw TrackingNotFoundException(courier, trackingNumber) }
 
-    override fun mapResponse(dto: OnTracDTO): TrackingInfo {
+    override fun mapResponse(dto: OnTracDTO): Tracking {
         val response = dto.packages.first()
-        val info = TrackingInfo(
+
+        val latest = response.events.firstOrNull()
+
+        return tracking(
             trackingNumber = response.tracking,
-            courier = courier.value,
-            status = normaliseStatus(response.events.first().eventShortDescription),
-            statusDetail = response.events.first().eventLongDescription,
-            estimatedDelivery = Instant.parse(response.utcExpectedDeliveryDateTime),
-            lastLocation = response.events.firstOrNull()?.let { formatLocation(it.city, it.state) },
-            lastUpdated = Clock.System.now(),
-        )
-
-        response.events.forEach { event ->
-            info.events.add(
-                TrackingEvent(
+            rawStatus = latest?.eventShortDescription.orEmpty(),
+            statusDetail = latest?.eventLongDescription,
+            estimatedDelivery = response.utcExpectedDeliveryDateTime?.let(Instant::parse),
+            lastLocation = latest?.let { formatLocation(it.city, it.state) },
+            events = response.events.map { event ->
+                event(
                     timestamp = Instant.parse(event.utcEventDateTime),
-                    status = normaliseStatus(event.status),
-                    courier = courier,
-                    description = event.eventLongDescription,
+                    rawStatus = event.status,
                     eventCode = event.eventCode,
-                    location = formatLocation(event.city, event.state).orEmpty(),
-                    trackingInfoId = info.id,
+                    description = event.eventLongDescription,
+                    location = formatLocation(event.city, event.state),
                 )
-            )
-        }
-
-        return info
+            },
+        )
     }
 }

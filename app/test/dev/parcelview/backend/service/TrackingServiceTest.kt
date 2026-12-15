@@ -4,34 +4,30 @@ import com.google.common.truth.Truth.assertThat
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierClient
 import dev.parcelview.backend.courier.CourierClientRegistry
-import dev.parcelview.backend.courier.CourierStatus
+import dev.parcelview.backend.courier.ParcelStatus
+import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
-import dev.parcelview.backend.repository.TrackingInfoRepository
+import dev.parcelview.backend.repository.TrackingRepository
 import dev.parcelview.backend.service.exceptions.TrackingException
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.slot
-import java.util.UUID
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
+import io.mockk.*
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.util.*
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class TrackingServiceTest {
 
-    private val trackingInfoRepository = mockk<TrackingInfoRepository>()
+    private val trackingRepository = mockk<TrackingRepository>()
     private val courierClientRegistry = mockk<CourierClientRegistry>()
     private val courierClient = mockk<CourierClient>()
 
-    private val service = TrackingService(trackingInfoRepository, courierClientRegistry)
+    private val service = TrackingService(trackingRepository, courierClientRegistry)
 
     private val now = Clock.System.now()
     private val fakeTrackingNumber = "fake-tracking-number"
@@ -39,10 +35,10 @@ class TrackingServiceTest {
 
     private val supportedCarriers = setOf("usps", "fedex", "dhl")
 
-    private fun makeEvent(
+    private fun createFakeEvent(
         id: UUID? = UUID.randomUUID(),
         timestamp: Instant = now,
-        status: CourierStatus = CourierStatus.IN_TRANSIT,
+        status: ParcelStatus = ParcelStatus.IN_TRANSIT,
         eventCode: String = "CODE1",
     ) = TrackingEvent(
         id = id,
@@ -52,12 +48,12 @@ class TrackingServiceTest {
         eventCode = eventCode,
     )
 
-    private fun makeTrackingInfo(
+    private fun createFakeTracking(
         id: UUID? = UUID.randomUUID(),
-        status: CourierStatus = CourierStatus.IN_TRANSIT,
+        status: ParcelStatus = ParcelStatus.IN_TRANSIT,
         lastUpdated: Instant = now,
         events: MutableSet<TrackingEvent> = mutableSetOf(),
-    ) = TrackingInfo(
+    ) = Tracking(
         id = id,
         trackingNumber = fakeTrackingNumber,
         courier = fakeCourierName,
@@ -78,7 +74,7 @@ class TrackingServiceTest {
         @Test
         fun `throws CourierNotFoundException when courier is not registered`() = runTest {
             every { courierClientRegistry.getCourier("unknown") } returns null
-            every { trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(any(), any()) } returns null
+            every { trackingRepository.findByTrackingNumberAndCourierIgnoreCase(any(), any()) } returns null
 
             val ex = assertThrows<TrackingException.CourierNotFoundException> {
                 service.getTracking(fakeTrackingNumber, "unknown")
@@ -91,7 +87,7 @@ class TrackingServiceTest {
         @Test
         fun `error message contains the unsupported courier name`() = runTest {
             every { courierClientRegistry.getCourier("unknown") } returns null
-            every { trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(any(), any()) } returns null
+            every { trackingRepository.findByTrackingNumberAndCourierIgnoreCase(any(), any()) } returns null
 
             val ex = assertThrows<TrackingException.CourierNotFoundException> {
                 service.getTracking(fakeTrackingNumber, "unknown")
@@ -106,9 +102,9 @@ class TrackingServiceTest {
 
         @Test
         fun `returns cached result without fetching when status is DELIVERED`() = runTest {
-            val cached = makeTrackingInfo(status = CourierStatus.DELIVERED)
+            val cached = createFakeTracking(status = ParcelStatus.DELIVERED)
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
 
             val result = service.getTracking(fakeTrackingNumber, fakeCourierName)
@@ -119,9 +115,9 @@ class TrackingServiceTest {
 
         @Test
         fun `returns cached result without fetching when lastUpdated is within 1 hour`() = runTest {
-            val cached = makeTrackingInfo(lastUpdated = now.minus(30.minutes))
+            val cached = createFakeTracking(lastUpdated = now.minus(30.minutes))
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
 
             val result = service.getTracking(fakeTrackingNumber, fakeCourierName)
@@ -133,14 +129,14 @@ class TrackingServiceTest {
         @Test
         fun `fetches fresh data when cache is stale (older than 1 hour)`() = runTest {
             val staleTime = now.minus(2.hours)
-            val cached = makeTrackingInfo(lastUpdated = staleTime)
-            val fresh = makeTrackingInfo(id = null)
+            val cached = createFakeTracking(lastUpdated = staleTime)
+            val fresh = createFakeTracking(id = null)
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            every { trackingInfoRepository.save(any()) } answers { firstArg() }
+            every { trackingRepository.save(any()) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -149,13 +145,13 @@ class TrackingServiceTest {
 
         @Test
         fun `fetches fresh data when no cache entry exists`() = runTest {
-            val fresh = makeTrackingInfo(id = null)
+            val fresh = createFakeTracking(id = null)
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns null
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            every { trackingInfoRepository.save(any()) } answers { firstArg() }
+            every { trackingRepository.save(any()) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -165,15 +161,15 @@ class TrackingServiceTest {
         @Test
         fun `preserves cached id when saving fresh data`() = runTest {
             val cachedId = UUID.randomUUID()
-            val cached = makeTrackingInfo(id = cachedId, lastUpdated = now.minus(2.hours))
-            val fresh = makeTrackingInfo(id = null)
-            val savedSlot = slot<TrackingInfo>()
+            val cached = createFakeTracking(id = cachedId, lastUpdated = now.minus(2.hours))
+            val fresh = createFakeTracking(id = null)
+            val savedSlot = slot<Tracking>()
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            every { trackingInfoRepository.save(capture(savedSlot)) } answers { firstArg() }
+            every { trackingRepository.save(capture(savedSlot)) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -182,15 +178,15 @@ class TrackingServiceTest {
 
         @Test
         fun `returned cached events are sorted descending by timestamp`() = runTest {
-            val earlier = makeEvent(timestamp = now.minus(2.hours))
-            val later = makeEvent(timestamp = now.minus(1.hours))
-            val cached = makeTrackingInfo(
-                status = CourierStatus.DELIVERED,
+            val earlier = createFakeEvent(timestamp = now.minus(2.hours))
+            val later = createFakeEvent(timestamp = now.minus(1.hours))
+            val cached = createFakeTracking(
+                status = ParcelStatus.DELIVERED,
                 events = mutableSetOf(earlier, later),
             )
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
 
             val result = service.getTracking(fakeTrackingNumber, fakeCourierName)
@@ -205,15 +201,15 @@ class TrackingServiceTest {
 
         @Test
         fun `incoming events with no cache produces events with null ids`() = runTest {
-            val incomingEvent = makeEvent(id = null, timestamp = now)
-            val fresh = makeTrackingInfo(id = null, events = mutableSetOf(incomingEvent))
+            val incomingEvent = createFakeEvent(id = null, timestamp = now)
+            val fresh = createFakeTracking(id = null, events = mutableSetOf(incomingEvent))
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns null
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            val savedSlot = slot<TrackingInfo>()
-            every { trackingInfoRepository.save(capture(savedSlot)) } answers { firstArg() }
+            val savedSlot = slot<Tracking>()
+            every { trackingRepository.save(capture(savedSlot)) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -227,18 +223,18 @@ class TrackingServiceTest {
             val sharedTimestamp = now.minus(1.hours)
             val existingId = UUID.randomUUID()
 
-            val cachedEvent = makeEvent(id = existingId, timestamp = sharedTimestamp)
-            val cached = makeTrackingInfo(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cachedEvent = createFakeEvent(id = existingId, timestamp = sharedTimestamp)
+            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
 
-            val incomingEvent = makeEvent(id = null, timestamp = sharedTimestamp)
-            val fresh = makeTrackingInfo(id = null, events = mutableSetOf(incomingEvent))
+            val incomingEvent = createFakeEvent(id = null, timestamp = sharedTimestamp)
+            val fresh = createFakeTracking(id = null, events = mutableSetOf(incomingEvent))
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            val savedSlot = slot<TrackingInfo>()
-            every { trackingInfoRepository.save(capture(savedSlot)) } answers { firstArg() }
+            val savedSlot = slot<Tracking>()
+            every { trackingRepository.save(capture(savedSlot)) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -251,18 +247,18 @@ class TrackingServiceTest {
             val oldTimestamp = now.minus(3.hours)
             val newTimestamp = now.minus(1.hours)
 
-            val cachedEvent = makeEvent(id = UUID.randomUUID(), timestamp = oldTimestamp)
-            val cached = makeTrackingInfo(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cachedEvent = createFakeEvent(id = UUID.randomUUID(), timestamp = oldTimestamp)
+            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
 
-            val incomingEvent = makeEvent(id = null, timestamp = newTimestamp)
-            val fresh = makeTrackingInfo(id = null, events = mutableSetOf(incomingEvent))
+            val incomingEvent = createFakeEvent(id = null, timestamp = newTimestamp)
+            val fresh = createFakeTracking(id = null, events = mutableSetOf(incomingEvent))
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            val savedSlot = slot<TrackingInfo>()
-            every { trackingInfoRepository.save(capture(savedSlot)) } answers { firstArg() }
+            val savedSlot = slot<Tracking>()
+            every { trackingRepository.save(capture(savedSlot)) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -276,24 +272,24 @@ class TrackingServiceTest {
             val t2 = now.minus(2.hours)
             val t3 = now.minus(1.hours)
 
-            val cachedEvent = makeEvent(id = UUID.randomUUID(), timestamp = t1)
-            val cached = makeTrackingInfo(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cachedEvent = createFakeEvent(id = UUID.randomUUID(), timestamp = t1)
+            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
 
-            val fresh = makeTrackingInfo(
+            val fresh = createFakeTracking(
                 id = null,
                 events = mutableSetOf(
-                    makeEvent(id = null, timestamp = t1),
-                    makeEvent(id = null, timestamp = t2),
-                    makeEvent(id = null, timestamp = t3),
+                    createFakeEvent(id = null, timestamp = t1),
+                    createFakeEvent(id = null, timestamp = t2),
+                    createFakeEvent(id = null, timestamp = t3),
                 ),
             )
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            val savedSlot = slot<TrackingInfo>()
-            every { trackingInfoRepository.save(capture(savedSlot)) } answers { firstArg() }
+            val savedSlot = slot<Tracking>()
+            every { trackingRepository.save(capture(savedSlot)) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -305,23 +301,23 @@ class TrackingServiceTest {
         fun `merge does not produce duplicate events for same timestamp`() = runTest {
             val sharedTimestamp = now.minus(1.hours)
 
-            val cachedEvent = makeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp)
-            val cached = makeTrackingInfo(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cachedEvent = createFakeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp)
+            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
 
-            val fresh = makeTrackingInfo(
+            val fresh = createFakeTracking(
                 id = UUID.randomUUID(),
                 events = mutableSetOf(
-                    makeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp, eventCode = "CODE1"),
-                    makeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp, eventCode = "CODE2"),
+                    createFakeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp, eventCode = "CODE1"),
+                    createFakeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp, eventCode = "CODE2"),
                 ),
             )
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
-            val savedSlot = slot<TrackingInfo>()
-            every { trackingInfoRepository.save(capture(savedSlot)) } answers { firstArg() }
+            val savedSlot = slot<Tracking>()
+            every { trackingRepository.save(capture(savedSlot)) } answers { firstArg() }
 
             service.getTracking(fakeTrackingNumber, fakeCourierName)
 
@@ -329,19 +325,19 @@ class TrackingServiceTest {
         }
 
         @Test
-        fun `trackingInfoId is backfilled on events after second save`() = runTest {
+        fun `trackingId is backfilled on events after second save`() = runTest {
             val savedId = UUID.randomUUID()
-            val incomingEvent = makeEvent(id = null, timestamp = now)
-            val fresh = makeTrackingInfo(id = null, events = mutableSetOf(incomingEvent))
+            val incomingEvent = createFakeEvent(id = null, timestamp = now)
+            val fresh = createFakeTracking(id = null, events = mutableSetOf(incomingEvent))
             val afterFirstSave = fresh.copy(id = savedId)
 
             every {
-                trackingInfoRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
+                trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns null
             coEvery { courierClient.fetchTracking(fakeTrackingNumber) } returns fresh
 
-            val saveArgs = mutableListOf<TrackingInfo>()
-            every { trackingInfoRepository.save(capture(saveArgs)) } answers {
+            val saveArgs = mutableListOf<Tracking>()
+            every { trackingRepository.save(capture(saveArgs)) } answers {
                 if (saveArgs.size == 1) afterFirstSave else firstArg()
             }
 
@@ -351,7 +347,7 @@ class TrackingServiceTest {
             val secondSaveArg = saveArgs[1]
             assertThat(secondSaveArg.events).isNotEmpty()
             secondSaveArg.events.forEach { event ->
-                assertThat(event.trackingInfoId).isEqualTo(savedId)
+                assertThat(event.trackingId).isEqualTo(savedId)
             }
         }
     }

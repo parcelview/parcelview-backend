@@ -1,0 +1,126 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z999AA10123456787",
+        "package": [
+          {
+            "accessPointInformation": {
+              "pickupByDate": "string"
+            },
+            "activity": [],
+            "additionalAttributes": [
+              "SENSOR_EVENT"
+            ],
+            "additionalServices": [
+              "ADULT_SIGNATURE_REQUIRED",
+              "SIGNATURE_REQUIRED"
+            ],
+            "alternateTrackingNumber": [
+              {
+                "number": "92419900000033499522966220",
+                "type": "USPS_PIC"
+              }
+            ],
+            "currentStatus": {
+              "code": "MP",
+              "description": "Shipper created a label, UPS has not received the package yet.",
+              "statusCode": "005",
+              "type": "M",
+              "simplifiedTextDescription": "Label Created"
+            },
+            "deliveryDate": [],
+            "deliveryInformation": {
+              "deliveryPhoto": {
+                "isNonPostalCodeCountry": true,
+                "photo": "string",
+                "photoCaptureInd": "string",
+                "photoDispositionCode": "string"
+              },
+              "location": "Front Door",
+              "receivedBy": "",
+              "signature": {
+                "image": "encoding Base64"
+              },
+              "pod": {
+                "content": "string"
+              }
+            },
+            "deliveryTime": {
+              "endTime": "string",
+              "startTime": "string",
+              "type": "string"
+            },
+            "dimension": {
+              "height": "string",
+              "length": "string",
+              "unitOfDimension": "string",
+              "width": "string"
+            },
+            "isSmartPackage": true,
+            "milestones": [
+              {
+                "category": "string",
+                "code": "string",
+                "current": true,
+                "description": "string",
+                "linkedActivity": "string",
+                "state": "string",
+                "subMilestone": {
+                  "category": "string"
+                }
+              }
+            ],
+            "packageAddress": [
+              {
+                "address": {
+                  "addressLine1": "100 Main St",
+                  "city": "Wayne",
+                  "country": "US",
+                  "countryCode": "US",
+                  "postalCode": "07470",
+                  "stateProvince": "NJ"
+                },
+                "attentionName": "string",
+                "name": "Sears",
+                "type": "ORIGIN/DESTINATION"
+              }
+            ],
+            "packageCount": 2,
+            "paymentInformation": [
+              {
+                "amount": "243.5",
+                "currency": "EUR",
+                "id": "3S35571M1L381K5O0P316L0M1R2E6H14",
+                "paid": false,
+                "paymentMethod": "C0, C1, ... C9",
+                "type": "ICOD/COD"
+              }
+            ],
+            "referenceNumber": [
+              {
+                "number": "ShipRef123",
+                "type": "SHIPMENT"
+              }
+            ],
+            "service": {
+              "code": "518",
+              "description": "UPS Ground",
+              "levelCode": "011"
+            },
+            "statusCode": "string",
+            "statusDescription": "string",
+            "suppressionIndicators": "DETAIL",
+            "trackingNumber": "1Z999AA10123456787",
+            "ucixStatus": "string",
+            "weight": {
+              "unitOfMeasurement": "string",
+              "weight": "string"
+            }
+          }
+        ],
+        "userRelation": "MYCHOICE_HOME"
+      }
+    ]
+  }
+}

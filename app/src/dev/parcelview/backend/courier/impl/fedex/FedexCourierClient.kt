@@ -4,12 +4,11 @@ import dev.parcelview.backend.config.condition.ConditionalOnNonBlankProperties
 import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
-import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.courier.impl.fedex.data.FedexDTO
 import dev.parcelview.backend.courier.impl.fedex.data.FedexRequestBody
-import dev.parcelview.backend.entity.TrackingEvent
-import dev.parcelview.backend.entity.TrackingInfo
-import kotlin.time.Clock
+import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
+import dev.parcelview.backend.service.exceptions.TrackingException.TrackingUnavailableException
 import kotlin.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -38,38 +37,40 @@ class FedexCourierClient(
             .header("Authorization", "Bearer ${token.accessToken}")
             .retrieve()
             .body<FedexDTO>()
+            ?.also { failOnError(it, trackingNumber) }
     }
 
-    override fun mapResponse(dto: FedexDTO): TrackingInfo {
+    // FedEx reports an unknown tracking number as an error inside a 200 response.
+    private fun failOnError(dto: FedexDTO, trackingNumber: String) {
+        val error = dto.output.completeTrackResults.firstOrNull()?.trackResults?.firstOrNull()?.error ?: return
+        throw if (error.code.endsWith("NOTFOUND")) {
+            TrackingNotFoundException(courier, trackingNumber)
+        } else {
+            TrackingUnavailableException(courier, trackingNumber, IllegalStateException("${error.code}: ${error.message}"))
+        }
+    }
+
+    override fun mapResponse(dto: FedexDTO): Tracking {
         val result = dto.output.completeTrackResults.first()
         val track = result.trackResults.first()
+        val latest = checkNotNull(track.latestStatusDetail) { "Missing latest status" }
 
-        val info = TrackingInfo(
+        return tracking(
             trackingNumber = result.trackingNumber,
-            courier = courier.value,
-            status = normaliseStatus(track.latestStatusDetail.statusByLocale),
-            statusDetail = track.latestStatusDetail.ancillaryDetails.first().reasonDescription,
-            estimatedDelivery = Instant.parse(track.dateAndTimes.first().dateTime),
-            lastLocation = formatLocation(
-                track.latestStatusDetail.scanLocation.city,
-                track.latestStatusDetail.scanLocation.stateOrProvinceCode,
-            ),
-            lastUpdated = Clock.System.now(),
-        )
-
-        track.scanEvents.forEach { event ->
-            info.events.add(
-                TrackingEvent(
+            rawStatus = latest.statusByLocale,
+            statusDetail = latest.ancillaryDetails.firstOrNull()?.reasonDescription,
+            estimatedDelivery = track.dateAndTimes.firstOrNull { it.type == "ESTIMATED_DELIVERY" }
+                ?.let { Instant.parse(it.dateTime) },
+            lastLocation = latest.scanLocation?.let { formatLocation(it.city, it.stateOrProvinceCode) },
+            events = track.scanEvents.map { event ->
+                event(
                     timestamp = Instant.parseOrNull(event.date) ?: Instant.parse(event.date + "Z"),
-                    status = normaliseStatus(event.derivedStatus),
-                    courier = courier,
+                    rawStatus = event.derivedStatus,
                     eventCode = event.eventType,
                     description = event.eventDescription,
-                    location = formatLocation(event.scanLocation?.city, event.scanLocation?.stateOrProvinceCode).orEmpty(),
-                    trackingInfoId = info.id,
+                    location = formatLocation(event.scanLocation?.city, event.scanLocation?.stateOrProvinceCode),
                 )
-            )
-        }
-        return info
+            },
+        )
     }
 }

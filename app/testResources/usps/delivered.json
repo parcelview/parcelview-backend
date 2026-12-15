@@ -1,0 +1,54 @@
+[
+  {
+    "deliveryDateExpectation": null,
+    "kahalaIndicator": false,
+    "mailClass": "Priority Mail",
+    "mailClassCode": "PM",
+    "mailType": "P",
+    "mailingDate": "2026-12-01",
+    "serviceTypeCode": "001",
+    "services": [],
+    "servicesEligibility": {
+      "proofOfDeliveryEnabled": false,
+      "RREEnabled": null,
+      "trackingProofOfDeliveryEnabled": null
+    },
+    "status": "Delivered",
+    "statusCategory": "Delivered",
+    "statusSummary": "Your item was delivered.",
+    "trackingEvents": [
+      {
+        "eventCity": "Portland",
+        "eventCode": "01",
+        "eventState": "OR",
+        "eventTimestamp": "2026-12-04T19:42:00Z",
+        "eventType": "Delivered, Front Door",
+        "eventZIPCode": null,
+        "GMTOffset": null,
+        "GMTTimestamp": null
+      },
+      {
+        "eventCity": "Portland",
+        "eventCode": "10",
+        "eventState": "OR",
+        "eventTimestamp": "2026-12-04T06:30:00Z",
+        "eventType": "Arrived at USPS Regional Facility",
+        "eventZIPCode": null,
+        "GMTOffset": null,
+        "GMTTimestamp": null
+      },
+      {
+        "eventCity": "Sacramento",
+        "eventCode": "01",
+        "eventState": "CA",
+        "eventTimestamp": "2026-12-02T20:15:00Z",
+        "eventType": "USPS in possession of item",
+        "eventZIPCode": null,
+        "GMTOffset": null,
+        "GMTTimestamp": null
+      }
+    ],
+    "trackingNumber": "9400222222222222222222",
+    "uniqueTrackingID": "u-9400222222222222222222"
+  }
+]

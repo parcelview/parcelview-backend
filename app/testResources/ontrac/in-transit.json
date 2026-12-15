@@ -1,0 +1,88 @@
+{
+  "Packages": [
+    {
+      "Attributes": null,
+      "Consignee": {
+        "Address1": null,
+        "Address2": null,
+        "Address3": null,
+        "City": "Portland",
+        "Contact": null,
+        "Country": "US",
+        "Name": null,
+        "Phone": null,
+        "PhoneExt": null,
+        "PostalCode": "97201",
+        "State": "OR"
+      },
+      "DimensionUnits": "IN",
+      "Events": [
+        {
+          "City": "Portland",
+          "Country": "US",
+          "EventCode": "OFD",
+          "EventLongDescription": "Package is out for delivery",
+          "EventShortDescription": "Out for delivery",
+          "PostalCode": null,
+          "State": "OR",
+          "Status": "Out for delivery",
+          "TimeZone": "America/Los_Angeles",
+          "UtcEventDateTime": "2026-12-04T15:00:00Z",
+          "ZonedEventDateTime": "2026-12-04T15:00:00-08:00"
+        },
+        {
+          "City": "Portland",
+          "Country": "US",
+          "EventCode": "ARR",
+          "EventLongDescription": "Package arrived at the Portland facility",
+          "EventShortDescription": "Arrived at facility",
+          "PostalCode": null,
+          "State": "OR",
+          "Status": "In transit",
+          "TimeZone": "America/Los_Angeles",
+          "UtcEventDateTime": "2026-12-04T06:30:00Z",
+          "ZonedEventDateTime": "2026-12-04T06:30:00-08:00"
+        },
+        {
+          "City": "Sacramento",
+          "Country": "US",
+          "EventCode": "PU",
+          "EventLongDescription": "Package picked up by courier",
+          "EventShortDescription": "Picked up",
+          "PostalCode": null,
+          "State": "CA",
+          "Status": "Picked up",
+          "TimeZone": "America/Los_Angeles",
+          "UtcEventDateTime": "2026-12-02T20:15:00Z",
+          "ZonedEventDateTime": "2026-12-02T20:15:00-08:00"
+        }
+      ],
+      "ExpectedDeliveryDate": "2026-12-05",
+      "Height": 4,
+      "Length": 10,
+      "Origin": {
+        "City": "Sacramento",
+        "Country": "US",
+        "PostalCode": "95814",
+        "State": "CA"
+      },
+      "PodText": null,
+      "Reference1": "ref-1",
+      "Reference2": null,
+      "Reference3": null,
+      "ServiceCode": "S",
+      "ServiceDescription": "Sunrise",
+      "SignatureImageFormat": null,
+      "SignatureImageString": null,
+      "TenderedDate": "2026-12-02",
+      "Tracking": "C11111111111",
+      "UtcDeliveryDateTime": null,
+      "UtcExpectedDeliveryDateTime": "2026-12-05T01:00:00Z",
+      "UtcOrderPlaced": "2026-12-01T18:00:00Z",
+      "VpodImageUrl": null,
+      "Weight": 3,
+      "WeightUnits": "LB",
+      "Width": 8
+    }
+  ]
+}

@@ -22,6 +22,9 @@ springdoc:
     enabled: true
 
 courier:
+  http:
+    connect-timeout: 3s
+    read-timeout: 10s
   ontrac:
     base-url: https://webtrack.ontrac.com
   usps:
@@ -36,3 +39,9 @@ courier:
       token-url: https://apis.fedex.com/oauth/token
       client-id: ${FEDEX_CLIENT_ID:}
       client-secret: ${FEDEX_CLIENT_SECRET:}
+  ups:
+    base-url: https://onlinetools.ups.com
+    oauth:
+      token-url: https://onlinetools.ups.com/security/v1/oauth/token
+      client-id: ${UPS_CLIENT_ID:}
+      client-secret: ${UPS_CLIENT_SECRET:}
