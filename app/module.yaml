@@ -1,5 +1,8 @@
 product: jvm/app
 
+apply:
+  - //templates/jvm.module-template.yaml
+
 settings:
   springBoot: enabled
   kotlin:

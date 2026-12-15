@@ -1,8 +1,13 @@
-FROM eclipse-temurin:21-jdk AS build
+# Keep the Java version (25) equal to the repo-root .java-version; CI fails if they differ.FROM eclipse-temurin:25-jdk AS build
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /code
 
 COPY kotlin kotlin.bat project.yaml libs.versions.toml ./
+COPY templates/ ./templates/
 RUN chmod +x kotlin
 
 COPY app/ ./app/
@@ -32,7 +37,7 @@ RUN set -eux; \
     unzip -o "$ZIP" -d /out
 
 # ---------- Runtime Stage ----------
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 RUN apk add --no-cache curl jq && adduser -D --no-create-home parcelview
 
