@@ -4,12 +4,14 @@ postgresql = "42.7.13"
 springdoc-openapi = "3.0.2"
 truth = "1.4.5"
 mockk = "1.14.9"
+bouncycastle = "1.87"
 
 [libraries]
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-reactor = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-reactor", version.ref = "kotlinx-coroutines" }
 postgresql = { group = "org.postgresql", name = "postgresql", version.ref = "postgresql" }
 springdoc-openapi-starter-webmvc-ui = { group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc-openapi" }
+bouncycastle-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncycastle" }
 
 # Testing
 google-truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
