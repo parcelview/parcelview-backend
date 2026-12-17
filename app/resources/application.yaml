@@ -21,6 +21,12 @@ springdoc:
   swagger-ui:
     enabled: true
 
+auth:
+  issuer: ${AUTH_ISSUER:http://localhost:2320/api}
+  signing-key: ${AUTH_JWT_SIGNING_KEY:}
+  access-token-ttl: 15m
+  refresh-token-ttl: 30d
+
 courier:
   http:
     connect-timeout: 3s

@@ -1,0 +1,16 @@
+product: jvm/lib
+
+apply:
+  - //templates/jvm.module-template.yaml
+
+settings:
+  springBoot: enabled
+
+dependencies:
+  - $spring.boot.starter.security: exported
+  - $spring.boot.starter.oauth2.resource.server: exported
+  - $spring.boot.starter.web
+
+test-dependencies:
+  - $spring.boot.starter.test
+  - $libs.google.truth
