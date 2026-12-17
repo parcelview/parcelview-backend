@@ -1,9 +1,12 @@
 package dev.parcelview.backend
 
+import dev.parcelview.status.StatusModuleConfig
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
+import org.springframework.context.annotation.Import
 
 @SpringBootApplication
+@Import(StatusModuleConfig::class)
 class ParcelViewApplication
 
 fun main(args: Array<String>) {
