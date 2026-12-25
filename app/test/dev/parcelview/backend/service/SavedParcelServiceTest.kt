@@ -8,17 +8,16 @@ import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.repository.SavedParcelRepository
 import dev.parcelview.backend.service.exceptions.SavedParcelException
 import dev.parcelview.backend.service.exceptions.TrackingException
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.slot
-import java.util.UUID
+import io.mockk.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.dao.DataIntegrityViolationException
+import java.util.*
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 
 class SavedParcelServiceTest {
 
@@ -112,6 +111,39 @@ class SavedParcelServiceTest {
             assertThat(results[0].tracking).isNotNull()
             assertThat(results[1].tracking).isNull()
             assertThat(results[1].trackingError).isNotNull()
+        }
+
+        @Test
+        fun `an unexpected error on one parcel becomes a tracking error instead of failing the list`() = runTest {
+            every { repository.findAllByUserIdOrderByCreatedAtDesc(alice) } returns
+                listOf(saved(number = "OK1"), saved(number = "BROKEN1"))
+            coEvery { trackingService.getTracking("OK1", "ups") } returns tracking("OK1")
+            coEvery { trackingService.getTracking("BROKEN1", "ups") } throws DataIntegrityViolationException("duplicate key")
+
+            val results = service.list(alice)
+
+            assertThat(results[0].tracking).isNotNull()
+            assertThat(results[1].tracking).isNull()
+            assertThat(results[1].trackingError).isEqualTo(SavedParcelService.UNEXPECTED_TRACKING_ERROR)
+        }
+
+        @Test
+        fun `fetches tracking for many parcels with limited concurrency`() = runTest {
+            val parcels = (1..30).map { saved(number = "N$it") }
+            every { repository.findAllByUserIdOrderByCreatedAtDesc(alice) } returns parcels
+            val inFlight = AtomicInteger()
+            val maxInFlight = AtomicInteger()
+            coEvery { trackingService.getTracking(any(), any()) } coAnswers {
+                maxInFlight.accumulateAndGet(inFlight.incrementAndGet(), ::maxOf)
+                delay(100.milliseconds)
+                inFlight.decrementAndGet()
+                tracking(firstArg())
+            }
+
+            val results = service.list(alice)
+
+            assertThat(results).hasSize(30)
+            assertThat(maxInFlight.get()).isEqualTo(SavedParcelService.MAX_CONCURRENT_TRACKING_FETCHES)
         }
     }
 

@@ -110,6 +110,17 @@ class AuthServiceTest {
         }
 
         @Test
+        fun `an overlong password is rejected before it is hashed`() {
+            givenStoredUser()
+
+            assertThrows<AuthException.InvalidCredentials> {
+                service.login("alice@example.com", "x".repeat(AuthService.MAX_PASSWORD_LENGTH + 1))
+            }
+
+            verify(exactly = 0) { passwordEncoder.matches(any(), any()) }
+        }
+
+        @Test
         fun `unknown email still runs a password check so timing does not reveal the account exists`() {
             every { users.findByEmail(any()) } returns null
 
