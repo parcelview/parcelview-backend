@@ -12,17 +12,21 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
+import jakarta.persistence.UniqueConstraint
 import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Entity
-@Table(name = "tracking")
+@Table(
+    name = "tracking",
+    uniqueConstraints = [UniqueConstraint(columnNames = ["courier", "tracking_number"])],
+)
 data class Tracking(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null,
-    @Column(unique = true)
+    @Column(name = "tracking_number")
     val trackingNumber: String,
     val courier: String,
     @Enumerated(EnumType.STRING)
