@@ -47,6 +47,9 @@ class AuthService(
 
     @Transactional
     fun login(email: String, password: String): TokenResponse {
+        if (password.length > MAX_PASSWORD_LENGTH) {
+            throw AuthException.InvalidCredentials()
+        }
         val user = users.findByEmail(AppUser.normaliseEmail(email))
         val hash = user?.let { identities.findByProviderAndSubject(UserIdentity.LOCAL, it.id.toString())?.passwordHash }
 

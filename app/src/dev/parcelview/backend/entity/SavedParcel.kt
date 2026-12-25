@@ -28,7 +28,7 @@ class SavedParcel(
     @Column(name = "tracking_number", nullable = false)
     val trackingNumber: String,
 
-    @Column(length = SavedParcel.MAX_NICKNAME_LENGTH)
+    @Column(length = MAX_NICKNAME_LENGTH)
     var nickname: String? = null,
 
     @Column(nullable = false)

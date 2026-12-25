@@ -6,11 +6,15 @@ import dev.parcelview.backend.service.exceptions.SavedParcelException
 import dev.parcelview.backend.service.data.TrackedSavedParcel
 import dev.parcelview.backend.service.exceptions.TrackingException
 import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 
@@ -19,6 +23,7 @@ class SavedParcelService(
     private val repository: SavedParcelRepository,
     private val trackingService: TrackingService,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
 
     suspend fun save(userId: UUID, courier: String, trackingNumber: String, nickname: String?): TrackedSavedParcel {
         val normalisedCourier = courier.trim().lowercase()
@@ -53,8 +58,9 @@ class SavedParcelService(
 
     suspend fun list(userId: UUID): List<TrackedSavedParcel> {
         val parcels = withContext(Dispatchers.IO) { repository.findAllByUserIdOrderByCreatedAtDesc(userId) }
+        val fetchLimit = Semaphore(MAX_CONCURRENT_TRACKING_FETCHES)
         return coroutineScope {
-            parcels.map { parcel -> async { withTracking(parcel) } }.awaitAll()
+            parcels.map { parcel -> async { fetchLimit.withPermit { withTracking(parcel) } } }.awaitAll()
         }
     }
 
@@ -78,8 +84,13 @@ class SavedParcelService(
     private suspend fun withTracking(parcel: SavedParcel): TrackedSavedParcel =
         try {
             TrackedSavedParcel(parcel, trackingService.getTracking(parcel.trackingNumber, parcel.courier), null)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: TrackingException) {
             TrackedSavedParcel(parcel, tracking = null, trackingError = e.message)
+        } catch (e: Exception) {
+            log.error("Unexpected error fetching tracking for saved parcel {} ({})", parcel.id, parcel.courier, e)
+            TrackedSavedParcel(parcel, tracking = null, trackingError = UNEXPECTED_TRACKING_ERROR)
         }
 
     private fun cleanNickname(nickname: String?): String? {
@@ -91,5 +102,10 @@ class SavedParcelService(
             throw SavedParcelException.InvalidNickname()
         }
         return trimmed
+    }
+
+    companion object {
+        const val MAX_CONCURRENT_TRACKING_FETCHES = 8
+        const val UNEXPECTED_TRACKING_ERROR = "Tracking is temporarily unavailable"
     }
 }
