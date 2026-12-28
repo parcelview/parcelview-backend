@@ -23,6 +23,8 @@ dependencies:
   - $spring.boot.docker.compose: runtime-only
   - $spring.boot.starter
   - $spring.boot.starter.data.jpa
+  - org.springframework.boot:spring-boot-starter-flyway
+  - org.flywaydb:flyway-database-postgresql: runtime-only
   - $spring.boot.starter.web
 
 test-dependencies:
