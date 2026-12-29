@@ -1,6 +1,6 @@
 package dev.parcelview.backend.courier
 
-enum class Courier(val value: String) {
+enum class Courier(val displayName: String) {
     AMAZON("Amazon"),
     DHL("DHL"),
     FEDEX("FedEx"),
@@ -8,4 +8,7 @@ enum class Courier(val value: String) {
     UPS("UPS"),
     USPS("USPS"),
     UNKNOWN("Unknown"),
+    ;
+
+    val id: String get() = name.lowercase()
 }

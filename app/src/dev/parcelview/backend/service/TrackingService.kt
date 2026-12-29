@@ -20,8 +20,8 @@ class TrackingService(
 ) {
 
     suspend fun getTracking(trackingNumber: String, courier: String): Tracking = withContext(Dispatchers.IO) {
-        val cachedParcel = trackingRepository.findByTrackingNumberAndCourierIgnoreCase(trackingNumber, courier)
         val client = getClient(courier)
+        val cachedParcel = trackingRepository.findByTrackingNumberAndCourier(trackingNumber, client.courier.id)
 
         if (cachedParcel != null && (cachedParcel.status == ParcelStatus.DELIVERED || cachedParcel.lastUpdated > Instant.now().minus(CACHE_FRESHNESS))
         ) {
@@ -44,7 +44,7 @@ class TrackingService(
     private fun getClient(courier: String): CourierClient =
         courierClientRegistry.getCourier(courier) ?: throw TrackingException.CourierNotFoundException(
             courier = courier,
-            supportedCouriers = courierClientRegistry.supportedCouriers()
+            supportedCouriers = courierClientRegistry.supportedCouriers().map { it.id }
         )
 
     private fun mergeEvents(

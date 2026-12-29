@@ -26,7 +26,7 @@ abstract class BaseOAuthTokenProvider(
                 return persisted
             }
 
-            log.info("Requesting new OAuth token for {}", courier.value)
+            log.info("Requesting new OAuth token for {}", courier.displayName)
             val newToken = requestNewToken()
             saveToDatabase(newToken)
             cachedToken = newToken
@@ -38,15 +38,15 @@ abstract class BaseOAuthTokenProvider(
 
 
     private fun loadFromDatabase(): OAuthToken? {
-        val entity = tokenRepository.findByCourier(courier.value) ?: return null
+        val entity = tokenRepository.findByCourier(courier.id) ?: return null
 
         if (OAuthToken(entity.accessToken, entity.expiresAt).isExpired()) {
-            log.debug("Deleting expired OAuth token for {} from database", courier.value)
-            tokenRepository.deleteByCourier(courier.value)
+            log.debug("Deleting expired OAuth token for {} from database", courier.id)
+            tokenRepository.deleteByCourier(courier.id)
             return null
         }
 
-        log.debug("Loaded valid OAuth token for {} from database", courier.value)
+        log.debug("Loaded valid OAuth token for {} from database", courier.id)
         return OAuthToken(
             accessToken = entity.accessToken,
             expiresAt = entity.expiresAt,
@@ -54,14 +54,14 @@ abstract class BaseOAuthTokenProvider(
     }
 
     private fun saveToDatabase(token: OAuthToken) {
-        tokenRepository.deleteByCourier(courier.value)
+        tokenRepository.deleteByCourier(courier.id)
         tokenRepository.save(
             OAuthTokenEntity(
-                courier = courier.value,
+                courier = courier.id,
                 accessToken = token.accessToken,
                 expiresAt = token.expiresAt,
             )
         )
-        log.debug("Persisted OAuth token for {} (expires {})", courier.value, token.expiresAt)
+        log.debug("Persisted OAuth token for {} (expires {})", courier.id, token.expiresAt)
     }
 }

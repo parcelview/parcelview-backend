@@ -38,7 +38,7 @@ abstract class AbstractCourierClient<R : Any> : CourierClient {
         events: List<TrackingEvent>,
     ) = Tracking(
         trackingNumber = trackingNumber,
-        courier = courier.value,
+        courier = courier.id,
         status = normaliseStatus(rawStatus),
         statusDetail = statusDetail,
         estimatedDelivery = estimatedDelivery,

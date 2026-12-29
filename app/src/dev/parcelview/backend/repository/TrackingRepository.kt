@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository
 interface TrackingRepository : JpaRepository<Tracking, UUID> {
 
     @EntityGraph(attributePaths = ["events"])
-    fun findByTrackingNumberAndCourierIgnoreCase(trackingNumber: String, courier: String): Tracking?
+    fun findByTrackingNumberAndCourier(trackingNumber: String, courier: String): Tracking?
 
     fun findAllByTrackingNumber(trackingNumber: String): List<Tracking>
 }
