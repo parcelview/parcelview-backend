@@ -1,5 +1,6 @@
 package dev.parcelview.backend.controller
 
+import dev.parcelview.backend.controller.data.SupportedCouriersResponse
 import dev.parcelview.backend.courier.CourierClientRegistry
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
@@ -52,13 +53,4 @@ class CourierController(
     )
     fun getSupportedCouriers(): SupportedCouriersResponse =
         SupportedCouriersResponse(couriers = registry.supportedCouriers().sorted().toSet())
-
-    @Schema(description = "Response containing the set of active courier integrations")
-    data class SupportedCouriersResponse(
-        @Schema(
-            description = "Lowercase courier identifiers for all currently active integrations",
-            example = """["fedex", "ups"]"""
-        )
-        val couriers: Set<String>
-    )
 }
