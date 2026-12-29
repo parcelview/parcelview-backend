@@ -13,9 +13,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.OneToMany
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @Entity
 @Table(
@@ -34,7 +33,7 @@ data class Tracking(
     val statusDetail: String? = null,
     val estimatedDelivery: Instant? = null,
     val lastLocation: String? = null,
-    val lastUpdated: Instant = Clock.System.now(),
+    val lastUpdated: Instant = Instant.now(),
     @OneToMany(mappedBy = "trackingId", cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     val events: MutableSet<TrackingEvent> = mutableSetOf()
 ) {

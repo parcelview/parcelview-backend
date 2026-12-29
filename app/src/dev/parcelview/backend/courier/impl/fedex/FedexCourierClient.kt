@@ -9,7 +9,8 @@ import dev.parcelview.backend.courier.impl.fedex.data.FedexTrackingRequestDTO
 import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingUnavailableException
-import kotlin.time.Instant
+import java.time.Instant
+import java.time.format.DateTimeParseException
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
@@ -64,7 +65,7 @@ class FedexCourierClient(
             lastLocation = latest.scanLocation?.let { formatLocation(it.city, it.stateOrProvinceCode) },
             events = track.scanEvents.map { event ->
                 event(
-                    timestamp = Instant.parseOrNull(event.date) ?: Instant.parse(event.date + "Z"),
+                    timestamp = parseScanDate(event.date),
                     rawStatus = event.derivedStatus,
                     eventCode = event.eventType,
                     description = event.eventDescription,
@@ -73,4 +74,11 @@ class FedexCourierClient(
             },
         )
     }
+
+    private fun parseScanDate(date: String): Instant =
+        try {
+            Instant.parse(date)
+        } catch (_: DateTimeParseException) {
+            Instant.parse(date + "Z")
+        }
 }

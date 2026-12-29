@@ -6,9 +6,9 @@ import dev.parcelview.backend.repository.OAuthTokenRepository
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
+import java.time.Duration
+import java.time.Instant
 import java.util.Base64
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod
@@ -53,6 +53,6 @@ class UpsOAuthTokenProviderTest {
 
         server.verify()
         assertThat(token.accessToken).isEqualTo("ups-token")
-        assertThat(token.expiresAt).isGreaterThan(Clock.System.now() + 3.hours)
+        assertThat(token.expiresAt).isGreaterThan(Instant.now().plus(Duration.ofHours(3)))
     }
 }

@@ -5,8 +5,7 @@ import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.auth.BaseOAuthTokenProvider
 import dev.parcelview.backend.courier.auth.OAuthToken
 import dev.parcelview.backend.repository.OAuthTokenRepository
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
+import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -46,7 +45,7 @@ class UspsOAuthTokenProvider(
 
         return OAuthToken(
             accessToken = dto.accessToken,
-            expiresAt = Clock.System.now().plus(dto.expiresIn.seconds),
+            expiresAt = Instant.now().plusSeconds(dto.expiresIn),
         )
     }
 

@@ -9,17 +9,19 @@ import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.repository.TrackingRepository
 import dev.parcelview.backend.service.exceptions.TrackingException
-import io.mockk.*
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import java.util.*
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 class TrackingServiceTest {
 
@@ -29,7 +31,7 @@ class TrackingServiceTest {
 
     private val service = TrackingService(trackingRepository, courierClientRegistry)
 
-    private val now = Clock.System.now()
+    private val now = Instant.now()
     private val fakeTrackingNumber = "fake-tracking-number"
     private val fakeCourierName = "usps"
 
@@ -115,7 +117,7 @@ class TrackingServiceTest {
 
         @Test
         fun `returns cached result without fetching when lastUpdated is within 1 hour`() = runTest {
-            val cached = createFakeTracking(lastUpdated = now.minus(30.minutes))
+            val cached = createFakeTracking(lastUpdated = now.minus(Duration.ofMinutes(30)))
             every {
                 trackingRepository.findByTrackingNumberAndCourierIgnoreCase(fakeTrackingNumber, fakeCourierName)
             } returns cached
@@ -128,7 +130,7 @@ class TrackingServiceTest {
 
         @Test
         fun `fetches fresh data when cache is stale (older than 1 hour)`() = runTest {
-            val staleTime = now.minus(2.hours)
+            val staleTime = now.minus(Duration.ofHours(2))
             val cached = createFakeTracking(lastUpdated = staleTime)
             val fresh = createFakeTracking(id = null)
 
@@ -161,7 +163,7 @@ class TrackingServiceTest {
         @Test
         fun `preserves cached id when saving fresh data`() = runTest {
             val cachedId = UUID.randomUUID()
-            val cached = createFakeTracking(id = cachedId, lastUpdated = now.minus(2.hours))
+            val cached = createFakeTracking(id = cachedId, lastUpdated = now.minus(Duration.ofHours(2)))
             val fresh = createFakeTracking(id = null)
             val savedSlot = slot<Tracking>()
 
@@ -178,8 +180,8 @@ class TrackingServiceTest {
 
         @Test
         fun `returned cached events are sorted descending by timestamp`() = runTest {
-            val earlier = createFakeEvent(timestamp = now.minus(2.hours))
-            val later = createFakeEvent(timestamp = now.minus(1.hours))
+            val earlier = createFakeEvent(timestamp = now.minus(Duration.ofHours(2)))
+            val later = createFakeEvent(timestamp = now.minus(Duration.ofHours(1)))
             val cached = createFakeTracking(
                 status = ParcelStatus.DELIVERED,
                 events = mutableSetOf(earlier, later),
@@ -220,11 +222,11 @@ class TrackingServiceTest {
 
         @Test
         fun `matching cached event id is preserved for same timestamp`() = runTest {
-            val sharedTimestamp = now.minus(1.hours)
+            val sharedTimestamp = now.minus(Duration.ofHours(1))
             val existingId = UUID.randomUUID()
 
             val cachedEvent = createFakeEvent(id = existingId, timestamp = sharedTimestamp)
-            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cached = createFakeTracking(lastUpdated = now.minus(Duration.ofHours(2)), events = mutableSetOf(cachedEvent))
 
             val incomingEvent = createFakeEvent(id = null, timestamp = sharedTimestamp)
             val fresh = createFakeTracking(id = null, events = mutableSetOf(incomingEvent))
@@ -244,11 +246,11 @@ class TrackingServiceTest {
 
         @Test
         fun `new incoming event with no matching timestamp gets null id`() = runTest {
-            val oldTimestamp = now.minus(3.hours)
-            val newTimestamp = now.minus(1.hours)
+            val oldTimestamp = now.minus(Duration.ofHours(3))
+            val newTimestamp = now.minus(Duration.ofHours(1))
 
             val cachedEvent = createFakeEvent(id = UUID.randomUUID(), timestamp = oldTimestamp)
-            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cached = createFakeTracking(lastUpdated = now.minus(Duration.ofHours(2)), events = mutableSetOf(cachedEvent))
 
             val incomingEvent = createFakeEvent(id = null, timestamp = newTimestamp)
             val fresh = createFakeTracking(id = null, events = mutableSetOf(incomingEvent))
@@ -268,12 +270,12 @@ class TrackingServiceTest {
 
         @Test
         fun `merge produces correct count when incoming has more events than cache`() = runTest {
-            val t1 = now.minus(3.hours)
-            val t2 = now.minus(2.hours)
-            val t3 = now.minus(1.hours)
+            val t1 = now.minus(Duration.ofHours(3))
+            val t2 = now.minus(Duration.ofHours(2))
+            val t3 = now.minus(Duration.ofHours(1))
 
             val cachedEvent = createFakeEvent(id = UUID.randomUUID(), timestamp = t1)
-            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cached = createFakeTracking(lastUpdated = now.minus(Duration.ofHours(2)), events = mutableSetOf(cachedEvent))
 
             val fresh = createFakeTracking(
                 id = null,
@@ -299,10 +301,10 @@ class TrackingServiceTest {
         // In theory this case should never happen, but it's worth testing anyway because of my logic
         @Test
         fun `merge does not produce duplicate events for same timestamp`() = runTest {
-            val sharedTimestamp = now.minus(1.hours)
+            val sharedTimestamp = now.minus(Duration.ofHours(1))
 
             val cachedEvent = createFakeEvent(id = UUID.randomUUID(), timestamp = sharedTimestamp)
-            val cached = createFakeTracking(lastUpdated = now.minus(2.hours), events = mutableSetOf(cachedEvent))
+            val cached = createFakeTracking(lastUpdated = now.minus(Duration.ofHours(2)), events = mutableSetOf(cachedEvent))
 
             val fresh = createFakeTracking(
                 id = UUID.randomUUID(),

@@ -10,17 +10,17 @@ import dev.parcelview.backend.courier.impl.ups.data.UpsDTO
 import dev.parcelview.backend.courier.impl.ups.data.UpsDTO.TrackResponse.Shipment.Package.Status
 import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.UUID
 import kotlinx.serialization.json.Json
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.*
-import kotlin.time.Instant
 
 @Component
 @ConditionalOnNonBlankProperties(
@@ -91,11 +91,11 @@ class UpsCourierClient(
         val date = activity.gmtDate ?: activity.date
         val time = activity.gmtTime ?: activity.time
         val dateTime = LocalDateTime.parse(date + time.filter(Char::isDigit).padStart(6, '0'), DATE_TIME_FORMAT)
-        return Instant.fromEpochSeconds(dateTime.toEpochSecond(ZoneOffset.UTC))
+        return dateTime.toInstant(ZoneOffset.UTC)
     }
 
     private fun parseDate(date: String): Instant =
-        Instant.fromEpochSeconds(LocalDate.parse(date, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay(ZoneOffset.UTC).toEpochSecond())
+        LocalDate.parse(date, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay(ZoneOffset.UTC).toInstant()
 
     private companion object {
         val DATE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")

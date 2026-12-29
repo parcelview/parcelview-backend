@@ -4,11 +4,10 @@ import dev.parcelview.backend.courier.CourierMapping.normaliseStatus
 import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.service.exceptions.TrackingException
+import java.time.Instant
+import kotlin.coroutines.cancellation.CancellationException
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClientResponseException
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 abstract class AbstractCourierClient<R : Any> : CourierClient {
     protected abstract suspend fun fetchTrackingInfo(trackingNumber: String): R?
@@ -44,7 +43,7 @@ abstract class AbstractCourierClient<R : Any> : CourierClient {
         statusDetail = statusDetail,
         estimatedDelivery = estimatedDelivery,
         lastLocation = lastLocation,
-        lastUpdated = Clock.System.now(),
+        lastUpdated = Instant.now(),
         events = events.toMutableSet(),
     )
 

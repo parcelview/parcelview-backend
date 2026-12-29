@@ -7,7 +7,7 @@ import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.impl.ontrac.data.OnTracDTO
 import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
-import kotlin.time.Instant
+import java.time.Instant
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
