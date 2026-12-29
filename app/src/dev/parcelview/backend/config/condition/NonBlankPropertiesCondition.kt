@@ -10,7 +10,7 @@ class NonBlankPropertiesCondition : ConfigurationCondition {
 
     override fun matches(context: ConditionContext, metadata: AnnotatedTypeMetadata): Boolean {
         val attributes = metadata.getAnnotationAttributes(
-            ConditionalOnNonBlankProperties::class.qualifiedName!!
+            ConditionalOnNonBlankProperties::class.java.name
         ) ?: return false
 
         val prefix = (attributes[ConditionalOnNonBlankProperties.PREFIX] as? String)

@@ -6,6 +6,7 @@ import dev.parcelview.auth.user.AppUser
 import dev.parcelview.auth.user.AppUserRepository
 import dev.parcelview.auth.user.UserIdentity
 import dev.parcelview.auth.user.UserIdentityRepository
+import java.util.UUID
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -63,7 +64,7 @@ class AuthService(
     @Transactional(noRollbackFor = [AuthException::class])
     fun refresh(refreshToken: String): TokenResponse {
         val rotated = refreshTokens.rotate(refreshToken)
-        val access = accessTokens.issueAccessToken(rotated.user.id!!)
+        val access = accessTokens.issueAccessToken(rotated.user.savedId())
         return TokenResponse(access.value, rotated.refreshToken, access.expiresInSeconds)
     }
 
@@ -73,9 +74,12 @@ class AuthService(
     }
 
     private fun issueTokens(user: AppUser): TokenResponse {
-        val access = accessTokens.issueAccessToken(user.id!!)
+        val access = accessTokens.issueAccessToken(user.savedId())
         return TokenResponse(access.value, refreshTokens.issue(user), access.expiresInSeconds)
     }
+
+    private fun AppUser.savedId(): UUID =
+        id ?: throw IllegalStateException("User has no id: it must be saved before tokens are issued")
 
     private fun validateRegistration(email: String, password: String) {
         if (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.matches(email)) {
