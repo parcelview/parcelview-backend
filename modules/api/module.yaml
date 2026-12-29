@@ -1,0 +1,11 @@
+product: jvm/lib
+
+apply:
+  - //templates/jvm.module-template.yaml
+
+settings:
+  springBoot: enabled
+
+dependencies:
+  - $spring.boot.starter.web
+  - tools.jackson.module:jackson-module-kotlin: exported

@@ -9,6 +9,7 @@ settings:
     serialization: enabled
 
 dependencies:
+  - ../api: exported
   - $spring.boot.starter.security: exported
   - $spring.boot.starter.oauth2.resource.server: exported
   - $spring.boot.starter.web

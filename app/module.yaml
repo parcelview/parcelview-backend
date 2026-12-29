@@ -12,6 +12,7 @@ settings:
 
 dependencies:
   - ../modules/auth
+  - ../modules/api
   - ../modules/status
   - $kotlin.reflect
   - $kotlin.serialization.json
