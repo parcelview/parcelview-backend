@@ -5,9 +5,8 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import java.time.Instant
 import java.util.UUID
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @Entity
 @Table(
@@ -32,7 +31,7 @@ class SavedParcel(
     var nickname: String? = null,
 
     @Column(nullable = false)
-    val createdAt: Instant = Clock.System.now(),
+    val createdAt: Instant = Instant.now(),
 ) {
     companion object {
         const val MAX_NICKNAME_LENGTH = 100

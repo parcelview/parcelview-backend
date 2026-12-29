@@ -5,10 +5,9 @@ import dev.parcelview.auth.AuthProperties
 import dev.parcelview.auth.user.AppUser
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.time.Clock
 import java.util.Base64
 import java.util.UUID
-import kotlin.time.Clock
-import kotlin.time.toJavaInstant
 import org.springframework.stereotype.Service
 
 class RotatedRefreshToken(val user: AppUser, val refreshToken: String)
@@ -17,7 +16,7 @@ class RotatedRefreshToken(val user: AppUser, val refreshToken: String)
 class RefreshTokenService(
     private val repository: RefreshTokenRepository,
     private val properties: AuthProperties,
-    private val clock: Clock = Clock.System,
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     private val random = SecureRandom()
 
@@ -55,7 +54,7 @@ class RefreshTokenService(
         repository.revokeFamily(token.familyId, now())
     }
 
-    private fun now() = clock.now().toJavaInstant()
+    private fun now() = clock.instant()
 
     private fun hash(raw: String): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray())

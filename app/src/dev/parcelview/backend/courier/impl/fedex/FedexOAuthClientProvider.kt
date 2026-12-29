@@ -5,6 +5,7 @@ import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.auth.BaseOAuthTokenProvider
 import dev.parcelview.backend.courier.auth.OAuthToken
 import dev.parcelview.backend.repository.OAuthTokenRepository
+import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -13,8 +14,6 @@ import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
 
 @Component
 @ConditionalOnNonBlankProperties(
@@ -46,7 +45,7 @@ class FedexOAuthClientProvider(
 
         return OAuthToken(
             accessToken = dto.accessToken,
-            expiresAt = Clock.System.now().plus(dto.expiresIn.seconds),
+            expiresAt = Instant.now().plusSeconds(dto.expiresIn.toLong()),
         )
     }
 

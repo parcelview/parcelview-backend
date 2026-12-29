@@ -3,12 +3,12 @@ package dev.parcelview.backend.service
 import dev.parcelview.backend.courier.CourierClient
 import dev.parcelview.backend.courier.CourierClientRegistry
 import dev.parcelview.backend.courier.ParcelStatus
-import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.entity.TrackingEvent
 import dev.parcelview.backend.repository.TrackingRepository
 import dev.parcelview.backend.service.exceptions.TrackingException
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.springframework.stereotype.Service
@@ -23,8 +23,7 @@ class TrackingService(
         val cachedParcel = trackingRepository.findByTrackingNumberAndCourierIgnoreCase(trackingNumber, courier)
         val client = getClient(courier)
 
-        if (cachedParcel != null && (cachedParcel.status == ParcelStatus.DELIVERED || cachedParcel.lastUpdated > Clock.System.now()
-                .minus(1.hours))
+        if (cachedParcel != null && (cachedParcel.status == ParcelStatus.DELIVERED || cachedParcel.lastUpdated > Instant.now().minus(CACHE_FRESHNESS))
         ) {
             return@withContext cachedParcel.copy(
                 events = cachedParcel.events.sortedByDescending { it.timestamp }.toMutableSet()
@@ -59,4 +58,8 @@ class TrackingService(
             add(event.copy(id = cachedEvent?.id))
         }
     }.toMutableSet()
+
+    companion object {
+        val CACHE_FRESHNESS: Duration = Duration.ofHours(1)
+    }
 }

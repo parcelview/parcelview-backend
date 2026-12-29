@@ -6,7 +6,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import kotlin.time.Instant
+import java.time.Instant
 import java.util.UUID
 
 @Entity

@@ -3,11 +3,10 @@ package dev.parcelview.auth.security
 import com.google.common.truth.Truth.assertThat
 import dev.parcelview.auth.AuthProperties
 import java.security.KeyPairGenerator
+import java.time.Clock
 import java.time.Duration
 import java.util.Base64
 import java.util.UUID
-import kotlin.time.Clock
-import kotlin.time.Instant
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -21,7 +20,7 @@ class TokenServiceTest {
     private val signingKey = keyConfig.signingKey()
     private val decoder = keyConfig.jwtDecoder(signingKey)
 
-    private fun tokenService(clock: Clock = Clock.System) =
+    private fun tokenService(clock: Clock = Clock.systemUTC()) =
         TokenService(keyConfig.jwtEncoder(signingKey), signingKey, properties, clock)
 
     @Test
@@ -39,9 +38,7 @@ class TokenServiceTest {
 
     @Test
     fun `expired token is rejected`() {
-        val anHourAgo = object : Clock {
-            override fun now() = Instant.fromEpochMilliseconds(System.currentTimeMillis() - 3_600_000)
-        }
+        val anHourAgo = Clock.offset(Clock.systemUTC(), Duration.ofHours(-1))
         val issued = tokenService(anHourAgo).issueAccessToken(UUID.randomUUID())
 
         assertThrows<JwtValidationException> { decoder.decode(issued.value) }

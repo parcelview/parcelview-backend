@@ -4,8 +4,8 @@ import dev.parcelview.backend.entity.OAuthTokenEntity
 import dev.parcelview.backend.repository.OAuthTokenRepository
 import io.mockk.every
 import io.mockk.mockk
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
+import java.time.Duration
+import java.time.Instant
 
 fun fixture(path: String): String =
     checkNotNull(object {}.javaClass.getResource("/$path.json")) { "Missing fixture $path" }.readText()
@@ -14,5 +14,5 @@ fun fixture(path: String): String =
 fun tokenRepositoryWithToken(courier: String, token: String = "test-token"): OAuthTokenRepository =
     mockk<OAuthTokenRepository>().apply {
         every { findByCourier(courier) } returns
-                OAuthTokenEntity(courier = courier, accessToken = token, expiresAt = Clock.System.now() + 1.hours)
+                OAuthTokenEntity(courier = courier, accessToken = token, expiresAt = Instant.now().plus(Duration.ofHours(1)))
     }

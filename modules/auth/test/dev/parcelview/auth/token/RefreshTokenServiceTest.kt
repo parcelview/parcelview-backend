@@ -7,21 +7,19 @@ import dev.parcelview.auth.user.AppUser
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import java.time.Duration
-import java.util.*
-import kotlin.time.Clock
-import kotlin.time.Instant
-import kotlin.time.toJavaInstant
 
 class RefreshTokenServiceTest {
 
     private val now = Instant.parse("2026-12-17T12:00:00Z")
-    private val clock = object : Clock {
-        override fun now() = this@RefreshTokenServiceTest.now
-    }
+    private val clock = Clock.fixed(now, ZoneOffset.UTC)
     private val user = AppUser(id = UUID.randomUUID(), email = "a@b.co")
     private val repository = mockk<RefreshTokenRepository>(relaxed = true)
     private val saved = mutableListOf<RefreshToken>()
@@ -58,7 +56,7 @@ class RefreshTokenServiceTest {
             val [second, _] = issueAndCapture()
 
             assertThat(first).isNotEqualTo(second)
-            assertThat(stored.expiresAt).isEqualTo(now.toJavaInstant().plus(Duration.ofDays(30)))
+            assertThat(stored.expiresAt).isEqualTo(now.plus(Duration.ofDays(30)))
         }
     }
 
@@ -94,7 +92,7 @@ class RefreshTokenServiceTest {
                 user = user,
                 tokenHash = old.tokenHash,
                 familyId = familyId,
-                expiresAt = now.toJavaInstant().minusSeconds(1),
+                expiresAt = now.minusSeconds(1),
             )
 
             assertThrows<AuthException.InvalidRefreshToken> { service.rotate(raw) }
