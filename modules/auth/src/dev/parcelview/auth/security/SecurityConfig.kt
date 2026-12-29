@@ -1,5 +1,7 @@
 package dev.parcelview.auth.security
 
+import dev.parcelview.api.ApiError
+import dev.parcelview.auth.AuthException
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -12,10 +14,12 @@ import org.springframework.security.oauth2.server.resource.web.access.BearerToke
 import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.access.AccessDeniedHandler
-import java.time.Instant
+import tools.jackson.databind.json.JsonMapper
 
 @Configuration
-class SecurityConfig {
+class SecurityConfig(
+    private val jsonMapper: JsonMapper,
+) {
 
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
@@ -37,17 +41,17 @@ class SecurityConfig {
 
     private val jsonEntryPoint = AuthenticationEntryPoint { request, response, ex ->
         BearerTokenAuthenticationEntryPoint().commence(request, response, ex)
-        response.writeError("Authentication required")
+        response.writeError(ApiError(AuthException.AUTH_REQUIRED, "Authentication required"))
     }
 
     private val jsonAccessDeniedHandler = AccessDeniedHandler { request, response, ex ->
         BearerTokenAccessDeniedHandler().handle(request, response, ex)
-        response.writeError("Access denied")
+        response.writeError(ApiError(AuthException.ACCESS_DENIED, "Access denied"))
     }
 
-    private fun HttpServletResponse.writeError(message: String) {
+    private fun HttpServletResponse.writeError(error: ApiError) {
         contentType = MediaType.APPLICATION_JSON_VALUE
-        writer.write("""{"message":"$message","timestamp":"${Instant.now()}"}""")
+        writer.write(jsonMapper.writeValueAsString(error))
     }
 
     companion object {
