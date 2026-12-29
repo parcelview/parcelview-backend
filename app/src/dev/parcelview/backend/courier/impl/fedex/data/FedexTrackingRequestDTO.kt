@@ -1,7 +1,7 @@
 package dev.parcelview.backend.courier.impl.fedex.data
 
 
-data class FedexRequestBody(
+data class FedexTrackingRequestDTO(
     val includeDetailedScans: Boolean = true,
     val trackingInfo: List<TrackingInfo>
 ) {
@@ -14,8 +14,8 @@ data class FedexRequestBody(
     }
 
     companion object {
-        fun fromTrackingNumber(vararg trackingNumber: String, includeDetailedScans: Boolean = true): FedexRequestBody {
-            return FedexRequestBody(
+        fun fromTrackingNumber(vararg trackingNumber: String, includeDetailedScans: Boolean = true): FedexTrackingRequestDTO {
+            return FedexTrackingRequestDTO(
                 includeDetailedScans = includeDetailedScans,
                 trackingInfo = trackingNumber.map {
                     TrackingInfo(

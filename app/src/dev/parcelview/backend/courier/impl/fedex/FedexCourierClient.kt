@@ -5,7 +5,7 @@ import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.impl.fedex.data.FedexDTO
-import dev.parcelview.backend.courier.impl.fedex.data.FedexRequestBody
+import dev.parcelview.backend.courier.impl.fedex.data.FedexTrackingRequestDTO
 import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingUnavailableException
@@ -33,7 +33,7 @@ class FedexCourierClient(
 
         return restClient.post()
             .uri("$baseUrl/track/v1/trackingnumbers")
-            .body(FedexRequestBody.fromTrackingNumber(trackingNumber))
+            .body(FedexTrackingRequestDTO.fromTrackingNumber(trackingNumber))
             .header("Authorization", "Bearer ${token.accessToken}")
             .retrieve()
             .body<FedexDTO>()

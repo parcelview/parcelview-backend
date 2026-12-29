@@ -5,7 +5,7 @@ import dev.parcelview.backend.courier.AbstractCourierClient
 import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.CourierMapping.formatLocation
 import dev.parcelview.backend.courier.impl.usps.data.UspsDTO
-import dev.parcelview.backend.courier.impl.usps.data.UspsRequestBody
+import dev.parcelview.backend.courier.impl.usps.data.UspsTrackingRequestDTO
 import dev.parcelview.backend.entity.Tracking
 import dev.parcelview.backend.service.exceptions.TrackingException.TrackingNotFoundException
 import java.time.LocalDate
@@ -34,7 +34,7 @@ class UspsCourierClient(
 
         return restClient.post()
             .uri("$baseUrl/tracking/v3r2/tracking")
-            .body(listOf(UspsRequestBody(trackingNumber = trackingNumber)))
+            .body(listOf(UspsTrackingRequestDTO(trackingNumber = trackingNumber)))
             .header("Authorization", "Bearer ${token.accessToken}")
             .retrieve()
             .body<UspsDTO>()
