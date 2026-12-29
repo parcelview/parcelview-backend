@@ -10,7 +10,7 @@ class PasswordEncoderTest {
 
     @Test
     fun `hash is tagged with its algorithm and never contains the password`() {
-        val hash = encoder.encode(password)!!
+        val hash = encoder.encode(password) ?: throw AssertionError("encoder returned no hash")
 
         assertThat(hash).startsWith("\$argon2id\$")
         assertThat(hash).doesNotContain(password)
