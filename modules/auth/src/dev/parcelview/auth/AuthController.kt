@@ -1,5 +1,8 @@
 package dev.parcelview.auth
 
+import dev.parcelview.auth.data.CredentialsRequest
+import dev.parcelview.auth.data.RefreshRequest
+import dev.parcelview.auth.data.TokenResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.HttpStatus

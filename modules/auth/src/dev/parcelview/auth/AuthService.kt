@@ -1,5 +1,6 @@
 package dev.parcelview.auth
 
+import dev.parcelview.auth.data.TokenResponse
 import dev.parcelview.auth.security.TokenService
 import dev.parcelview.auth.token.RefreshTokenService
 import dev.parcelview.auth.user.AppUser

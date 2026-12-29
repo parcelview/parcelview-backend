@@ -1,7 +1,7 @@
 package dev.parcelview.auth.user
 
 import dev.parcelview.auth.AuthException
-import dev.parcelview.auth.MeResponse
+import dev.parcelview.auth.data.MeResponse
 import dev.parcelview.auth.security.userId
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
