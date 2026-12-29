@@ -38,7 +38,7 @@ class OnTracCourierClientTest {
         val tracking = client.fetchTracking("C11111111111")
 
         assertThat(tracking.trackingNumber).isEqualTo("C11111111111")
-        assertThat(tracking.courier).isEqualTo("OnTrac")
+        assertThat(tracking.courier).isEqualTo("ontrac")
         assertThat(tracking.status).isEqualTo(ParcelStatus.OUT_FOR_DELIVERY)
         assertThat(tracking.statusDetail).isEqualTo("Package is out for delivery")
         assertThat(tracking.lastLocation).isEqualTo("Portland, OR")

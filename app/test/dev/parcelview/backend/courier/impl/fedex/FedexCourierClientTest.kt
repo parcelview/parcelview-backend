@@ -29,7 +29,7 @@ class FedexCourierClientTest {
     private val server = MockRestServiceServer.bindTo(builder).build()
     private val restClient = builder.build()
     private val tokenProvider = FedexOAuthClientProvider(
-        restClient, tokenRepositoryWithToken("FedEx"), "$baseUrl/oauth", "client-id", "client-secret",
+        restClient, tokenRepositoryWithToken("fedex"), "$baseUrl/oauth", "client-id", "client-secret",
     )
     private val client = FedexCourierClient(restClient, tokenProvider, baseUrl)
 
@@ -58,7 +58,7 @@ class FedexCourierClientTest {
         val tracking = client.fetchTracking("111111111111")
 
         assertThat(tracking.trackingNumber).isEqualTo("111111111111")
-        assertThat(tracking.courier).isEqualTo("FedEx")
+        assertThat(tracking.courier).isEqualTo("fedex")
         assertThat(tracking.status).isEqualTo(ParcelStatus.IN_TRANSIT)
         assertThat(tracking.statusDetail).isEqualTo("Package received at FedEx facility")
         assertThat(tracking.lastLocation).isEqualTo("Portland, OR")

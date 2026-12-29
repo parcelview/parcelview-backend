@@ -2,6 +2,7 @@ package dev.parcelview.backend.courier.impl.ups
 
 import com.google.common.truth.Truth.assertThat
 import dev.parcelview.backend.config.courierRestClientBuilder
+import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.courier.ParcelStatus
 import dev.parcelview.backend.courier.impl.fixture
 import dev.parcelview.backend.courier.impl.tokenRepositoryWithToken
@@ -30,7 +31,7 @@ class UpsCourierClientTest {
     private val server = MockRestServiceServer.bindTo(builder).build()
     private val restClient = builder.build()
     private val tokenProvider = UpsOAuthTokenProvider(
-        restClient, tokenRepositoryWithToken("UPS"), "$baseUrl/oauth", "client-id", "client-secret",
+        restClient, tokenRepositoryWithToken(Courier.UPS.id), "$baseUrl/oauth", "client-id", "client-secret",
     )
     private val client = UpsCourierClient(restClient, tokenProvider, baseUrl)
 
@@ -66,7 +67,7 @@ class UpsCourierClientTest {
         val tracking = client.fetchTracking("1Z999AA10123456784")
 
         assertThat(tracking.trackingNumber).isEqualTo("1Z999AA10123456784")
-        assertThat(tracking.courier).isEqualTo("UPS")
+        assertThat(tracking.courier).isEqualTo(Courier.UPS.id)
         assertThat(tracking.status).isEqualTo(ParcelStatus.OUT_FOR_DELIVERY)
         assertThat(tracking.statusDetail).isEqualTo("Out For Delivery Today")
         assertThat(tracking.lastLocation).isEqualTo("Portland, OR")

@@ -2,6 +2,7 @@ package dev.parcelview.backend.courier.impl.ups
 
 import com.google.common.truth.Truth.assertThat
 import dev.parcelview.backend.config.courierRestClientBuilder
+import dev.parcelview.backend.courier.Courier
 import dev.parcelview.backend.repository.OAuthTokenRepository
 import io.mockk.every
 import io.mockk.justRun
@@ -28,8 +29,8 @@ class UpsOAuthTokenProviderTest {
 
     // An empty repository, so the provider has to request a new token.
     private val repository = mockk<OAuthTokenRepository>().apply {
-        every { findByCourier("UPS") } returns null
-        justRun { deleteByCourier("UPS") }
+        every { findByCourier(Courier.UPS.id) } returns null
+        justRun { deleteByCourier(Courier.UPS.id) }
         every { save(any()) } answers { firstArg() }
     }
     private val provider = UpsOAuthTokenProvider(builder.build(), repository, tokenUrl, "client-id", "client-secret")
