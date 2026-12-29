@@ -1,10 +1,10 @@
 package dev.parcelview.backend.controller
 
-import dev.parcelview.backend.entity.Tracking
+import dev.parcelview.backend.controller.data.TrackingResponse
+import dev.parcelview.backend.controller.data.toResponse
 import dev.parcelview.backend.service.TrackingService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
-import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -21,8 +21,6 @@ class TrackingController(
     suspend fun getTracking(
         @PathVariable courier: String,
         @PathVariable trackingNumber: String
-    ): ResponseEntity<Tracking> {
-        val info = trackingService.getTracking(trackingNumber, courier)
-        return ResponseEntity.ok(info)
-    }
+    ): TrackingResponse =
+        trackingService.getTracking(trackingNumber, courier).toResponse()
 }
