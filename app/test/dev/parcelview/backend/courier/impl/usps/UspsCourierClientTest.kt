@@ -70,6 +70,19 @@ class UspsCourierClientTest {
     }
 
     @Test
+    fun `maps a failed delivery attempt to an exception`() = runTest {
+        respondWith("exception")
+
+        val tracking = client.fetchTracking("9400111111111111111111")
+
+        assertThat(tracking.status).isEqualTo(ParcelStatus.EXCEPTION)
+        assertThat(tracking.events.map { it.eventCode }).containsExactly("02", "OF", "10", "01").inOrder()
+        assertThat(tracking.events.map { it.status }).containsExactly(
+            ParcelStatus.EXCEPTION, ParcelStatus.OUT_FOR_DELIVERY, ParcelStatus.IN_TRANSIT, ParcelStatus.PICKED_UP,
+        ).inOrder()
+    }
+
+    @Test
     fun `estimated delivery is the predicted delivery date, not the latest scan`() = runTest {
         respondWith("in-transit")
 

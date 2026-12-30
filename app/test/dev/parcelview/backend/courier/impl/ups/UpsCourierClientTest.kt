@@ -78,6 +78,18 @@ class UpsCourierClientTest {
     }
 
     @Test
+    fun `an exception status type maps to an exception when the text is not recognised`() = runTest {
+        respondWith("1Z999AA10123456784", "exception")
+
+        val tracking = client.fetchTracking("1Z999AA10123456784")
+
+        assertThat(tracking.status).isEqualTo(ParcelStatus.EXCEPTION)
+        assertThat(tracking.statusDetail).isEqualTo("The receiver was not available for delivery.")
+        assertThat(tracking.events.first().eventCode).isEqualTo("RE")
+        assertThat(tracking.events.first().status).isEqualTo(ParcelStatus.EXCEPTION)
+    }
+
+    @Test
     fun `event timestamps use the GMT date and time`() = runTest {
         respondWith("1Z999AA10123456784", "in-transit")
 

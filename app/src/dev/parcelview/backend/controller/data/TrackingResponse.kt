@@ -2,11 +2,15 @@ package dev.parcelview.backend.controller.data
 
 import dev.parcelview.backend.courier.ParcelStatus
 import dev.parcelview.backend.entity.Tracking
+import io.swagger.v3.oas.annotations.media.Schema
 import java.time.Instant
 
 data class TrackingResponse(
     val trackingNumber: String,
     val courier: String,
+    @field:Schema(
+        description = "Normalised status. EXCEPTION means the parcel needs attention (failed delivery attempt, delay, return to sender). "
+    )
     val status: ParcelStatus,
     val statusDetail: String?,
     val estimatedDelivery: Instant?,

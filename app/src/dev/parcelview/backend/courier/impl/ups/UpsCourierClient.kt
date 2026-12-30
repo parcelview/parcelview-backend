@@ -83,6 +83,8 @@ class UpsCourierClient(
             "O" -> "Out for delivery"
             "I" -> "In transit"
             "P" -> "Picked up"
+            "X" -> "Exception"
+            "RS" -> "Returned to shipper"
             else -> status?.description.orEmpty()
         }
     }
