@@ -69,6 +69,20 @@ class FedexCourierClientTest {
     }
 
     @Test
+    fun `maps a delivery exception`() = runTest {
+        respondWith("exception")
+
+        val tracking = client.fetchTracking("111111111111")
+
+        assertThat(tracking.status).isEqualTo(ParcelStatus.EXCEPTION)
+        assertThat(tracking.statusDetail).isEqualTo("Customer not available or business closed")
+        assertThat(tracking.events.map { it.eventCode }).containsExactly("DE", "AR", "PU").inOrder()
+        assertThat(tracking.events.map { it.status }).containsExactly(
+            ParcelStatus.EXCEPTION, ParcelStatus.IN_TRANSIT, ParcelStatus.PICKED_UP,
+        ).inOrder()
+    }
+
+    @Test
     fun `estimated delivery is the estimated delivery entry, not the first date`() = runTest {
         respondWith("in-transit")
 

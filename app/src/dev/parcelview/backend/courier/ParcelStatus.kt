@@ -5,5 +5,6 @@ enum class ParcelStatus {
     OUT_FOR_DELIVERY,
     IN_TRANSIT,
     PICKED_UP,
+    EXCEPTION,
     UNKNOWN
 }

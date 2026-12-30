@@ -51,6 +51,18 @@ class OnTracCourierClientTest {
     }
 
     @Test
+    fun `maps a failed delivery attempt to an exception`() = runTest {
+        respondWith("C11111111111", "exception")
+
+        val tracking = client.fetchTracking("C11111111111")
+
+        assertThat(tracking.status).isEqualTo(ParcelStatus.EXCEPTION)
+        assertThat(tracking.statusDetail).isEqualTo("Delivery attempted, no one available to sign")
+        assertThat(tracking.events.map { it.eventCode }).containsExactly("DA", "OFD", "ARR", "PU").inOrder()
+        assertThat(tracking.events.first().status).isEqualTo(ParcelStatus.EXCEPTION)
+    }
+
+    @Test
     fun `maps a delivered parcel`() = runTest {
         respondWith("C22222222222", "delivered")
 
